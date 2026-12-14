@@ -20,7 +20,7 @@
      COLOR PALETTE SYSTEM — Ported from 占星 (theme.ts / index.css)
      - standard    (标准模式): Alabaster bone-porcelain (#f2f0ec / #e7e5df / #d7d4cd / #cfcdc7) pure tonal house-depth ramp
      - traditional (古典模式, default): Warm travertine sandstone (#f2eee7 / #e7e0d6 / #d7cebf / #cfc6b8) pure tonal house-depth ramp
-     - modern      (现代模式): Cool mineral silver-stone (#f1f2f1 / #e8eae8 / #d8dbd9 / #d0d4d4, derived from #bdb7ad synced with Capricorn #aeaf86) pure tonal house-depth ramp
+     - modern      (现代模式): Cool mineral silver-stone (#f1f2f1 / #e8eae8 / #d8dbd9 / #d0d4d4, derived from #bdb7ad synced with Capricorn #aeaf86) pure tonal house-depth ramp, sans-serif typography
      - paper       (Paper模式): LaTeX / TikZ monograph line-art, pure white (#ffffff), carbon ink (#111111), 2px crisp corners
      - night       (夜间模式): Deep astral slate (#0b0f1a / #0f1626) + warm gold (#fbbf24) & violet accents
      ========================================================================= */
@@ -210,8 +210,8 @@
     --star-halo-op-outer: 0.08;
     --star-halo-op-mid: 0.12;
     --star-halo-op-inner: 0.19;
-    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "FangSong", Georgia, serif;
-    --font-ui: "Georgia", "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "FangSong", serif;
+    --font-serif: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
   }
 
   body.theme-paper {
@@ -3081,7 +3081,7 @@
     <div class="btn-row" style="margin-top:5px;">
       <button class="btn" data-theme="standard" title="标准模式：骨瓷灰白底色与宫位深浅 (#f2f0ec / #d7d4cd / #cfcdc7)">标准</button>
       <button class="btn active" data-theme="traditional" title="古典模式：洞石宣纸底色与宫位深浅 (#f2eee7 / #d7cebf / #cfc6b8)">古典</button>
-      <button class="btn" data-theme="modern" title="现代模式：矿物银石底色与宫位深浅 (#f1f2f1 / #d8dbd9 / #d0d4d4)">现代</button>
+      <button class="btn" data-theme="modern" title="现代模式：矿物银石底色与无衬线字体 (#f1f2f1 / #d8dbd9 / #d0d4d4)">现代</button>
       <button class="btn" data-theme="paper" title="Paper 学术线图：纯白底色 + 炭黑细线 + 2px 出版尖角（承袭占星星盘）">Paper</button>
       <button class="btn" data-theme="night" title="夜间模式：深穹岩蓝 + 鎏金星晖（承袭占星星盘）">夜间</button>
       <button class="btn" id="btn-toggle-transparent" title="切换透明底版（支持导出真透明底 SVG 与 4K PNG）">透明底</button>
@@ -3461,7 +3461,7 @@
       <div class="btn-row dock-theme-row" style="margin-bottom:5px;">
         <button class="btn" data-theme="standard" title="骨瓷暖白融合标准配色 (#f2f0ec)">标准</button>
         <button class="btn active" data-theme="traditional" title="暖砂岩古典矿物配色">古典</button>
-        <button class="btn" data-theme="modern" title="冷矿银石现代配色">现代</button>
+        <button class="btn" data-theme="modern" title="冷矿银石现代配色（无衬线字体）">现代</button>
         <button class="btn" data-theme="paper" title="LaTeX / TikZ 学术论文纯白线图">Paper</button>
         <button class="btn" data-theme="night" title="深穹岩蓝夜间模式">夜间</button>
       </div>
@@ -18237,7 +18237,7 @@
     '开关西方黄道十二星座（随岁差与真实星宿同步漂移）': 'Toggle Western Zodiac constellations (precessed live)',
     '标准模式：骨瓷灰白底色与宫位深浅 (#f2f0ec / #d7d4cd / #cfcdc7)': 'Standard theme: warm bone-porcelain palette',
     '古典模式：洞石宣纸底色与宫位深浅 (#f2eee7 / #d7cebf / #cfc6b8)': 'Traditional theme: warm travertine parchment palette',
-    '现代模式：矿物银石底色与宫位深浅 (#f1f2f1 / #d8dbd9 / #d0d4d4)': 'Modern theme: cool mineral silver-stone palette',
+    '现代模式：矿物银石底色与无衬线字体 (#f1f2f1 / #d8dbd9 / #d0d4d4)': 'Modern theme: cool mineral silver-stone palette with sans-serif typography',
     'Paper 学术线图：纯白底色 + 炭黑细线 + 2px 出版尖角（承袭占星星盘）': 'Paper monograph theme: pure white + crisp carbon ink lines',
     '夜间模式：深穹岩蓝 + 鎏金星晖（承袭占星星盘）': 'Night theme: deep astral slate + warm gold accents',
     '切换透明底版（支持导出真透明底 SVG 与 4K PNG）': 'Toggle transparent background (supports SVG & 4K PNG export)',
@@ -18327,7 +18327,7 @@
     '星气/星团（单击开关，双击仅显示星气）': 'Nebulae & clusters (click toggle, dbl-click solo)',
     '骨瓷暖白融合标准配色 (#f2f0ec)': 'Standard bone-porcelain palette',
     '暖砂岩古典矿物配色': 'Traditional sandstone parchment palette',
-    '冷矿银石现代配色': 'Modern cool mineral silver palette',
+    '冷矿银石现代配色（无衬线字体）': 'Modern cool mineral silver palette (sans-serif)',
     'LaTeX / TikZ 学术论文纯白线图': 'LaTeX / TikZ publication line-art theme',
     '深穹岩蓝夜间模式': 'Deep astral slate night theme',
     '纯透明背景 + 墨黑线条（适合叠在浅色地形图/古地图上）': 'Transparent background + dark ink lines (for light maps)',

@@ -38,12 +38,11 @@ python3 -m http.server 8000
 
 ---
 
-#### License & Commercial Licensing
+#### License
 
 Licensed under **GNU AGPL-3.0** ([LICENSE](./LICENSE)):
 
 - **Free for Commercial Use When Open Source**: Free to use, modify, and use commercially under AGPL-3.0; modified deployments (including web/SaaS services, Section 13) must preserve notices and release complete derivative source code under AGPL-3.0.
-- **Closed-Source Commercial License**: To embed without disclosing derivative source code, contact [@MddChooned](https://github.com/MddChooned) or open an Issue.
 
 ---
 

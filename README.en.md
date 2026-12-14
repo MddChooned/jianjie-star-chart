@@ -5,7 +5,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](./LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen.svg)](https://mddchooned.github.io/jianjie-star-chart/?lang=en)
 
-A **zero-dependency, single-file interactive Chinese archaeoastronomy planisphere workbench**, reconstructed 1:1 from the 1634 Ming Chongzhen *Jianjie Zongxingtu* (Vatican Apostolic Library copy) with ~28,000-year precision precession, realistic celestial motion, and custom star-pattern reconstruction.
+> <sub>*A zero-dependency, single-file interactive Chinese archaeoastronomy planisphere workbench, reconstructed 1:1 from the 1634 Ming Chongzhen Jianjie Zongxingtu (Vatican Apostolic Library copy) with ~28,000-year precision precession, realistic celestial motion, and custom star-pattern reconstruction.*</sub>
 
 <p align="center">
   <img src="./docs/showcase-fullscreen-canglong-banner.png" alt="Jianjie Star Chart — Immersive Fullscreen Mode & Ancient Azure Dragon Reconstruction" width="100%" />

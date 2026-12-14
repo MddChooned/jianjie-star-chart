@@ -5,7 +5,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](./LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen.svg)](https://mddchooned.github.io/jianjie-star-chart/)
 
-基于明崇祯七年（1634）梵蒂冈藏本《见界总星图》打造的**零依赖、单文件交互式中国古天文星盘工作台**，集 1:1 简体矢量化复原、近三万年岁差推演、真实天球视运动与星象连线复原于一体。
+> <sub>*基于明崇祯七年（1634）梵蒂冈藏本《见界总星图》打造的零依赖、单文件交互式中国古天文星盘工作台，集 1:1 简体矢量化复原、近三万年岁差推演、真实天球视运动与星象连线复原于一体。*</sub>
 
 <p align="center">
   <img src="./docs/showcase-fullscreen-canglong-banner.png" alt="见界总星图 · 沉浸全屏模式与古代苍龙七宿复原" width="100%" />

@@ -1,4 +1,4 @@
-### 见界总星图 · Jianjie Star Chart
+## 见界总星图 · Jianjie Star Chart
 
 <sub>**简体中文** | [English](./README.en.md) · 在线体验：[简体中文版](https://mddchooned.github.io/jianjie-star-chart/) / [English Demo](https://mddchooned.github.io/jianjie-star-chart/?lang=en)</sub>
 

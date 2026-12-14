@@ -25,7 +25,6 @@
 - **Celestial Motion & Immersive Fullscreen**: Annual revolution (`5d/s` default), diurnal rotation, custom lat/lon horizons, twilight/heliacal visibility, plus Fullscreen Mode (`F`) & interactive guide (`H`).
 - **Custom Star-Pattern Workbench**: Toggleable Jiuzhou Fenye, Four Symbols & Western Zodiac overlays, manual star-connecting, collective/per-line custom styling (color palette, width, glow), built-in Azure Dragon scene, and JSON import/export.
 - **Zero-Dependency Bilingual Single File**: Built-in `EN / 中文` switcher (`?lang=en`), 5 themes + transparent overlay modes (with Night text opacity), and SVG / 4K PNG export—runs offline from a single `index.html`.
-- ***Shanhaijing* (`《山海经》`) 3D Sandbox Companion**: Includes transparent map-overlay themes and a bridge interface designed to pair with the upcoming open-source *Shanhaijing* 3D geographic sandbox.
 
 ---
 

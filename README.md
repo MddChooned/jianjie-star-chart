@@ -14,13 +14,18 @@
   <sub>沉浸全屏实拍：1634《见界总星图》夜间模式 · 公元0年（前1年）东方苍龙七宿古金砂连线复原</sub>
 </p>
 
-<details>
-<summary><sub>展开查看：全盘全屏实时公转模式实拍</sub></summary>
-<br />
-<p align="center">
-  <img src="./docs/showcase-fullscreen-canglong.png" alt="见界总星图 · 全盘全屏实时公转实拍" width="82%" />
-</p>
-</details>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/showcase-workbench-traditional-zh.png" alt="见界总星图 · 古典模式（简体中文工作界面）" width="100%" /><br />
+      <sub>古典模式 · 简体中文工作界面（完整星官连线与左栏场景面板）</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/showcase-workbench-standard-en.png" alt="Jianjie Star Chart — Standard Theme (English Workbench UI)" width="100%" /><br />
+      <sub>标准模式 · English 双语工作界面（含岁差检索引擎与地平天际线）</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

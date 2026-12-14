@@ -14,13 +14,18 @@ A **zero-dependency, single-file interactive Chinese archaeoastronomy planispher
   <sub>Immersive Fullscreen: 1634 <i>Jianjie Zongxingtu</i> in Night Theme · Ancient Eastern Azure Dragon (Year 0 / 1 BCE) reconstruction</sub>
 </p>
 
-<details>
-<summary><sub>Expand: Full-Disc Live Annual Revolution Fullscreen View</sub></summary>
-<br />
-<p align="center">
-  <img src="./docs/showcase-fullscreen-canglong.png" alt="Jianjie Star Chart — Full-Disc Live Fullscreen Playback" width="82%" />
-</p>
-</details>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/showcase-workbench-standard-en.png" alt="Jianjie Star Chart — Standard Theme (English Workbench UI)" width="100%" /><br />
+      <sub>Standard Theme · English Workbench UI (Precession, Search &amp; Horizon)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/showcase-workbench-traditional-zh.png" alt="见界总星图 · 古典模式（简体中文工作界面）" width="100%" /><br />
+      <sub>Traditional Theme · Simplified Chinese UI (1634 Asterisms &amp; Scenes)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

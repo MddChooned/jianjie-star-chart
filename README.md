@@ -1,4 +1,4 @@
-## 见界总星图 · Jianjie Star Chart
+### 见界总星图 · Jianjie Star Chart
 
 <sub>**简体中文** | [English](./README.en.md) · 在线体验：[简体中文版](https://mddchooned.github.io/jianjie-star-chart/) / [English Demo](https://mddchooned.github.io/jianjie-star-chart/?lang=en)</sub>
 
@@ -24,7 +24,7 @@
 
 ---
 
-### 核心特性
+#### 核心特性
 
 - **1634 1:1 矢量复原**：重构 1,379 颗星体、819 条星官连线、339 组简体星名、二十八宿古度与近南极补星，支持圆点光晕 / 1634 原刻星芒切换。
 - **近三万年岁差引擎**：内置 Vondrák (2011) 长期岁差模型（前 26000 年 – 今 2026 年）与 Hipparcos 三维恒星自行，含「觜参易位」动态演示。
@@ -35,7 +35,7 @@
 
 ---
 
-### 快速使用
+#### 快速使用
 
 直接用现代浏览器打开 `index.html` 即可离线使用，或通过本地静态服务访问：
 
@@ -45,7 +45,7 @@ python3 -m http.server 8000
 
 ---
 
-### 开源协议与商业授权
+#### 开源协议与商业授权
 
 本项目采用 **GNU AGPL-3.0** 协议开源（[LICENSE](./LICENSE)）：
 
@@ -54,7 +54,7 @@ python3 -m http.server 8000
 
 ---
 
-### 致谢与史料说明
+#### 致谢与史料说明
 
 - **作者**：[@MddChooned](https://github.com/MddChooned) · **AI 协作开发**：Gemini 4 Carbon、Gemini 4 Neon
 - **史料底本**：明崇祯七年（1634）徐光启、汤若望等编绘之梵蒂冈宗座图书馆藏本《见界总星图》（公有领域古籍）；本仓库仅含独立矢量化数据与程序代码，不含第三方受限扫描影像。

@@ -1,4 +1,4 @@
-## Jianjie Star Chart · 见界总星图
+### Jianjie Star Chart · 见界总星图
 
 <sub>[简体中文](./README.md) | **English** · Live Demo: [English](https://mddchooned.github.io/jianjie-star-chart/?lang=en) / [简体中文](https://mddchooned.github.io/jianjie-star-chart/)</sub>
 
@@ -24,7 +24,7 @@ A **zero-dependency, single-file interactive Chinese archaeoastronomy planispher
 
 ---
 
-### Key Features
+#### Key Features
 
 - **1:1 Vector Reconstruction (1634)**: 1,379 stars, 819 asterism lines, 339 labels, 28 Mansions *gu-du* ticks, and southern circumpolar supplements, with switchable dot-glow & 1634 starburst glyphs.
 - **28,000-Year Precession Engine**: Vondrák (2011) precession (`26,000 BCE – 2026 CE`) + Hipparcos 3D proper motion, including animated *Zui–Shen Inversion* (`觜参易位`).
@@ -35,7 +35,7 @@ A **zero-dependency, single-file interactive Chinese archaeoastronomy planispher
 
 ---
 
-### Quick Start
+#### Quick Start
 
 Open `index.html` directly in any modern browser to run offline, or serve locally:
 
@@ -45,7 +45,7 @@ python3 -m http.server 8000
 
 ---
 
-### License & Commercial Licensing
+#### License & Commercial Licensing
 
 Licensed under **GNU AGPL-3.0** ([LICENSE](./LICENSE)):
 
@@ -54,7 +54,7 @@ Licensed under **GNU AGPL-3.0** ([LICENSE](./LICENSE)):
 
 ---
 
-### Credits & Attribution
+#### Credits & Attribution
 
 - **Author**: [@MddChooned](https://github.com/MddChooned) · **AI-Assisted Development**: Gemini 4 Carbon, Gemini 4 Neon
 - **Historical Source**: 1634 Ming *Jianjie Zongxingtu* (Xu Guangqi & Johann Adam Schall von Bell; Vatican Apostolic Library, public domain). Contains only original vectorized data and code—no third-party scan imagery.

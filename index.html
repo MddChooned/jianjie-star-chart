@@ -545,7 +545,8 @@
     display: block;
     will-change: opacity;
   }
-  #disc-tex-canvas {
+  #disc-tex-canvas,
+  #astro-plate-canvas {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -559,6 +560,19 @@
     transform-origin: 50% 50%;
     will-change: transform, opacity;
   }
+  #astro-plate-canvas {
+    display: none;
+  }
+  #astro-dyn-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    opacity: 0;
+    display: none;
+    pointer-events: none;
+  }
   #nav-compass-svg {
     position: absolute;
     left: 50%;
@@ -567,7 +581,7 @@
     height: 2560px;
     margin-left: -1280px;
     margin-top: -1280px;
-    z-index: 2;
+    z-index: 3;
     opacity: 0;
     pointer-events: none;
     overflow: visible;
@@ -602,8 +616,40 @@
   body.theme-night.is-navigating .hud-obs-dock,
   body.theme-night.is-navigating .hud-dock,
   body.theme-night.is-navigating .hud-info,
-  body.theme-night.is-navigating .hud-zoom {
+  body.theme-night.is-navigating .hud-zoom,
+  body.theme-night.is-astro-playing .hud-title,
+  body.theme-night.is-astro-playing .hud-scenes-dock,
+  body.theme-night.is-astro-playing .hud-draw-dock,
+  body.theme-night.is-astro-playing .hud-layers-dock,
+  body.theme-night.is-astro-playing .hud-obs-dock,
+  body.theme-night.is-astro-playing .hud-dock,
+  body.theme-night.is-astro-playing .hud-info,
+  body.theme-night.is-astro-playing .hud-zoom,
+  body.theme-night.is-astro-playing .fs-floating-bar {
     background: rgba(14, 18, 24, 0.94);
+  }
+  body.is-astro-playing .hud-title,
+  body.is-astro-playing .hud-scenes-dock,
+  body.is-astro-playing .hud-draw-dock,
+  body.is-astro-playing .hud-layers-dock,
+  body.is-astro-playing .hud-obs-dock,
+  body.is-astro-playing .hud-dock,
+  body.is-astro-playing .hud-info,
+  body.is-astro-playing .hud-zoom,
+  body.is-astro-playing .fs-floating-bar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.is-astro-playing #disc-rotate {
+    will-change: transform;
+  }
+  body.is-astro-playing #custom-lines-wide-glow-g {
+    filter: none !important;
+    opacity: 0.42;
+  }
+  body.is-astro-playing #custom-lines-soft-glow-g {
+    filter: none !important;
+    opacity: 0.65;
   }
 
   /* SVG typography & interactive styles */
@@ -2905,6 +2951,8 @@
 
 <div id="stage">
   <canvas id="disc-tex-canvas" aria-hidden="true"></canvas>
+  <canvas id="astro-plate-canvas" aria-hidden="true"></canvas>
+  <canvas id="astro-dyn-canvas" aria-hidden="true"></canvas>
   <svg id="nav-compass-svg" viewBox="-1280 -1280 2560 2560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
   <svg id="chart-svg" viewBox="-1280 -1280 2560 2560" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -3660,10 +3708,21 @@
   let _cachedBakedCssKey = '';
   let _cachedBakedCssRec = null;
   let _lastUprightRotDeg = NaN;
+  let _lastUprightMs = 0;
+  let _uprightTextCache = null;
   let _bakedUprightRotDeg = NaN;
   let _lastDynVisLst = -999;
   let _lastDynVisDay = -999;
+  let _lastDynVisMs = 0;
   let _lastAstroUiMs = 0;
+  let _lastCustomLinesFilterSig = '';
+  let _starBucketsPopulated = false;
+  let _starBucketsStaticFull = false;
+  let _horCacheKey = '';
+  let _horCacheLst0 = 0;
+  let _horRigidG = null;
+  let _helRingsG = null;
+  let _horLastRingSig = '';
   let _shjMapBearingDeg = 0;
 
   function escapeHtml(val) {
@@ -5266,6 +5325,8 @@
   const astCenters = new Map(); // groupKey / labelKey -> { sumX, sumY, count }
   let starGroupKeys = [];
   let labelMetaByIdx = [];
+  let epochLabelList = [];
+  let _astroCustomLinesRev = 0;
   let hoveredStarIdx = -1;
   let hoveredLabelIdx = -1;
 
@@ -5373,6 +5434,7 @@
     const totalLabelSlots = DATA.labels.length + (southActive ? SOUTH_SUPP.labels.length : 0);
     starGroupKeys = new Array(epochStars.length).fill('');
     labelMetaByIdx = new Array(totalLabelSlots).fill(null);
+    epochLabelList = [];
     hoveredStarIdx = -1;
     hoveredLabelIdx = -1;
 
@@ -5582,6 +5644,7 @@
       const lblSub = describeAsterismSub(lb.t, rawAst, groupKey, '', isSupp);
       const pinId = (rawAst !== lb.t || groupKey.includes('#')) ? labelKey : groupKey;
       labelMetaByIdx[lbIdx] = { x: pl.x, y: pl.y, t: lb.t, rawAst, groupKey, labelKey, pinId, lblSub };
+      epochLabelList.push({ lbIdx, lx, ly, rot, rotRad: rot * Math.PI / 180.0, chars, sz, dir, step, groupKey, t: lb.t });
     };
 
     // Simplified Chinese Labels (base 339 + optional 23 Ming southern supplement labels)
@@ -5617,6 +5680,12 @@
 
   function initStarBucketDomNodes(gStars) {
     starBucketNodes = [];
+    _starBucketsPopulated = false;
+    _starBucketsStaticFull = false;
+    _uprightTextCache = null;
+    for (let i = 0; i < epochStars.length; i++) {
+      if (epochStars[i]) epochStars[i]._lastBIdx = -99;
+    }
     const isDotGlow = (starGlyphStyle === 'dot_glow');
     for (let b = 0; b < STAR_BUCKET_ALPHAS.length; b++) {
       const grp = el('g', {
@@ -5823,190 +5892,244 @@
     if (hLbl) hLbl.textContent = `晨${riseCnt} · 昏${setCnt}`;
   }
 
+  function syncHorizonRigidTransform(lstDeg) {
+    if (!_horRigidG || !_horRigidG.parentNode) return false;
+    const dLst = lstDeg - _horCacheLst0;
+    const rigidRot = isMirrored ? -dLst : dLst;
+    _horRigidG.setAttribute('transform', Math.abs(rigidRot) > 0.005 ? `rotate(${rigidRot.toFixed(3)})` : '');
+    const wantTagRot = -(rotDeg + rigidRot);
+    const prevTagRot = Number.isFinite(_horRigidG._tagRot) ? _horRigidG._tagRot : NaN;
+    if (!Number.isFinite(prevTagRot) || Math.abs((((wantTagRot - prevTagRot) % 360) + 540) % 360 - 180) > 0.05) {
+      _horRigidG._tagRot = wantTagRot;
+      const tags = _horRigidG.querySelectorAll('.horizon-upright-tag');
+      for (let i = 0; i < tags.length; i++) {
+        const t = tags[i];
+        const ux = t.getAttribute('data-ux');
+        const uy = t.getAttribute('data-uy');
+        t.setAttribute('transform', Math.abs(wantTagRot) > 0.05
+          ? `translate(${ux},${uy}) rotate(${wantTagRot.toFixed(2)})`
+          : `translate(${ux},${uy})`);
+      }
+    }
+    return true;
+  }
+
   function renderLocalHorizonAndHeliacalLayer(lstDeg, latDeg, riseRingsD, setRingsD) {
     const gHel = document.getElementById('layer-heliacal');
     if (!gHel) return;
-    gHel.innerHTML = '';
-    if (origScanEnabled && epochYear === 1628) return;
+    if (origScanEnabled && epochYear === 1628) {
+      if (gHel.childNodes.length) gHel.innerHTML = '';
+      _horCacheKey = ''; _horRigidG = null; _helRingsG = null; _horLastRingSig = '';
+      return;
+    }
 
     const wantHorizon = showHorizonLine || (showCompassSun && showHeliacalMarkers);
+    if (!wantHorizon && !showHeliacalMarkers) {
+      if (gHel.childNodes.length) gHel.innerHTML = '';
+      _horCacheKey = ''; _horRigidG = null; _helRingsG = null; _horLastRingSig = '';
+      return;
+    }
+
+    const hasTerrain = hasValidTerrainSkyline();
+    const terrSig = hasTerrain
+      ? `${Math.round(Number(curObsTerrainProfile.obs_elev_m) || 0)}:${Number(curObsTerrainProfile.max_alt_deg || 0).toFixed(2)}:${Math.round(Number(curObsTerrainProfile.max_alt_az) || 0)}`
+      : '0';
+    const geomKey = wantHorizon
+      ? `${latDeg.toFixed(4)}|${isMirrored ? 1 : 0}|${facingNorthHorizon ? 1 : 0}|${showHorizonLine ? 1 : 0}|${showHorizonShade ? 1 : 0}|${hasTerrain ? 1 : 0}|${terrSig}`
+      : 'OFF';
+
     if (wantHorizon) {
-      const phi = latDeg * Math.PI / 180.0;
-      const sinPhi = Math.sin(phi), cosPhi = Math.cos(phi);
-      const hasTerrain = hasValidTerrainSkyline();
+      if (geomKey === _horCacheKey && _horRigidG && _horRigidG.parentNode === gHel) {
+        // Ultra-fast O(1) rigid rotation of cached horizon silhouette (0 trig, 0 DOM rebuild!)
+        syncHorizonRigidTransform(lstDeg);
+      } else {
+        if (_horRigidG && _horRigidG.parentNode) _horRigidG.parentNode.removeChild(_horRigidG);
+        _horRigidG = el('g', { id: 'horizon-rigid-g' });
+        if (gHel.firstChild) gHel.insertBefore(_horRigidG, gHel.firstChild);
+        else gHel.appendChild(_horRigidG);
+        _horCacheKey = geomKey;
+        _horCacheLst0 = lstDeg;
 
-      const azAltToDisc = (azDeg, altDeg) => {
-        const aRad = azDeg * Math.PI / 180.0;
-        const hRad = altDeg * Math.PI / 180.0;
-        const sinH = Math.sin(hRad), cosH = Math.cos(hRad);
-        const sinDec = Math.max(-1.0, Math.min(1.0, sinPhi * sinH + cosPhi * cosH * Math.cos(aRad)));
-        const decDeg = Math.asin(sinDec) * 180.0 / Math.PI;
-        const Hdeg = Math.atan2(-cosH * Math.sin(aRad), cosPhi * sinH - sinPhi * cosH * Math.cos(aRad)) * 180.0 / Math.PI;
-        const raDeg = ((lstDeg - Hdeg) % 360.0 + 360.0) % 360.0;
-        const r = rOfDecUnclamped(decDeg);
-        const [hx, hy] = polarRA(raDeg, r);
-        return { x: hx, y: hy, r, ra: raDeg, dec: decDeg, alt: altDeg };
-      };
+        const phi = latDeg * Math.PI / 180.0;
+        const sinPhi = Math.sin(phi), cosPhi = Math.cos(phi);
 
-      const stepAz = hasTerrain ? 1 : 2;
-      const activePts = [];
-      for (let az = 0; az < 360; az += stepAz) {
-        activePts.push(azAltToDisc(az, hasTerrain ? curObsTerrainProfile.alt_deg[az] : 0.0));
-      }
-      const buildClosedLoopD = (pts) => {
-        if (!pts.length) return '';
-        let s = 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
-        for (let i = 1; i < pts.length; i++) {
-          s += 'L' + pts[i].x.toFixed(1) + ',' + pts[i].y.toFixed(1);
+        const azAltToDisc = (azDeg, altDeg) => {
+          const aRad = azDeg * Math.PI / 180.0;
+          const hRad = altDeg * Math.PI / 180.0;
+          const sinH = Math.sin(hRad), cosH = Math.cos(hRad);
+          const sinDec = Math.max(-1.0, Math.min(1.0, sinPhi * sinH + cosPhi * cosH * Math.cos(aRad)));
+          const decDeg = Math.asin(sinDec) * 180.0 / Math.PI;
+          const Hdeg = Math.atan2(-cosH * Math.sin(aRad), cosPhi * sinH - sinPhi * cosH * Math.cos(aRad)) * 180.0 / Math.PI;
+          const raDeg = ((lstDeg - Hdeg) % 360.0 + 360.0) % 360.0;
+          const r = rOfDecUnclamped(decDeg);
+          const [hx, hy] = polarRA(raDeg, r);
+          return { x: hx, y: hy, r, ra: raDeg, dec: decDeg, alt: altDeg };
+        };
+
+        const stepAz = hasTerrain ? 1 : 2;
+        const activePts = [];
+        for (let az = 0; az < 360; az += stepAz) {
+          activePts.push(azAltToDisc(az, hasTerrain ? curObsTerrainProfile.alt_deg[az] : 0.0));
         }
-        return s + 'Z';
-      };
-      const activeLoopD = buildClosedLoopD(activePts);
+        const buildClosedLoopD = (pts) => {
+          if (!pts.length) return '';
+          let s = 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+          for (let i = 1; i < pts.length; i++) {
+            s += 'L' + pts[i].x.toFixed(1) + ',' + pts[i].y.toFixed(1);
+          }
+          return s + 'Z';
+        };
+        const activeLoopD = buildClosedLoopD(activePts);
 
-      // 1. Below-horizon shaded hemisphere veil (clipped cleanly to R_sky=1000 by #sky-clip)
-      if (showHorizonLine && showHorizonShade && activeLoopD) {
-        const hSouth = hasTerrain ? sampleObsTerrainAlt(180.0) : 0.0;
-        const southPoleAbove = (-latDeg > hSouth);
-        const shadeD = southPoleAbove
-          ? activeLoopD
-          : ('M-1650,0A1650,1650 0 1,0 1650,0A1650,1650 0 1,0 -1650,0Z ' + activeLoopD);
-        el('path', {
-          d: shadeD,
-          class: 'horizon-below-shade',
-          'fill-rule': southPoleAbove ? 'nonzero' : 'evenodd'
-        }, gHel);
-      }
-
-      // 2. If 360° real DEM skyline is active, draw subtle 0° mathematical reference horizon + mountain silhouette band
-      if (hasTerrain) {
-        const zeroPts = [];
-        for (let az = 0; az < 360; az += 3) {
-          zeroPts.push(azAltToDisc(az, 0.0));
-        }
-        const zeroLoopD = buildClosedLoopD(zeroPts);
-        if (showHorizonLine && zeroLoopD && activeLoopD) {
+        // 1. Below-horizon shaded hemisphere veil (clipped cleanly to R_sky=1000 by #sky-clip)
+        if (showHorizonLine && showHorizonShade && activeLoopD) {
+          const hSouth = hasTerrain ? sampleObsTerrainAlt(180.0) : 0.0;
+          const southPoleAbove = (-latDeg > hSouth);
+          const shadeD = southPoleAbove
+            ? activeLoopD
+            : ('M-1650,0A1650,1650 0 1,0 1650,0A1650,1650 0 1,0 -1650,0Z ' + activeLoopD);
           el('path', {
-            d: zeroLoopD + ' ' + activeLoopD,
-            class: 'horizon-ridge-band',
-            'fill-rule': 'evenodd'
-          }, gHel);
-          el('path', {
-            d: zeroLoopD,
-            fill: 'none',
-            stroke: 'var(--ink-faint)',
-            'stroke-width': 0.95,
-            'stroke-dasharray': '4,4',
-            opacity: 0.45
-          }, gHel);
-        }
-      }
-
-      // 3. Active Horizon Curve: East Rising Half (0°..180°, Amber-Gold) & West Setting Half (180°..360°, Rose-Crimson)
-      const buildArcHalf = (azStart, azEnd) => {
-        let dStr = '', penDown = false;
-        for (let az = azStart; az <= azEnd; az += stepAz) {
-          const h = hasTerrain ? sampleObsTerrainAlt(az) : 0.0;
-          const pt = azAltToDisc(az, h);
-          if (pt.r > 1060.0) { penDown = false; continue; }
-          dStr += (penDown ? 'L' : 'M') + pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
-          penDown = true;
-        }
-        return dStr;
-      };
-      const eastD = buildArcHalf(0, 180);
-      const westD = buildArcHalf(180, 360);
-      const sw = showHorizonLine ? (hasTerrain ? 2.1 : 1.75) : 1.25;
-      const opE = showHorizonLine ? 0.90 : 0.52;
-      const opW = showHorizonLine ? 0.86 : 0.46;
-      if (eastD) {
-        const attrsE = { d: eastD, fill: 'none', stroke: '#d97706', 'stroke-width': sw, opacity: opE, 'stroke-linejoin': 'round' };
-        if (!hasTerrain || !showHorizonLine) attrsE['stroke-dasharray'] = '7,4';
-        el('path', attrsE, gHel);
-      }
-      if (westD) {
-        const attrsW = { d: westD, fill: 'none', stroke: '#e11d48', 'stroke-width': sw, opacity: opW, 'stroke-linejoin': 'round' };
-        if (!hasTerrain || !showHorizonLine) attrsW['stroke-dasharray'] = '5,3.5';
-        el('path', attrsW, gHel);
-      }
-
-      // 4. Upright Cardinal Horizon Intersection Tags & Highest Mountain Ridge Marker
-      if (showHorizonLine) {
-        const discAngle = manualRotOverride ? rotDeg : lstToRotDeg(lstDeg);
-        const txtRot = -discAngle;
-        const eastOnRightCard = (isMirrored || facingNorthHorizon);
-        const northAtBottomCard = (!isMirrored && facingNorthHorizon);
-        const cardinals = [
-          [0, '北地平', 'var(--ink-soft)', 0, northAtBottomCard ? -13 : 13],
-          [90, '东升', '#d97706', eastOnRightCard ? -17 : 17, 0],
-          [180, '南地平', 'var(--accent-strong)', 0, northAtBottomCard ? 13 : -13],
-          [270, '西落', '#e11d48', eastOnRightCard ? 17 : -17, 0]
-        ];
-        for (const [azC, baseTxt, col, dxLocal, dyLocal] of cardinals) {
-          const hC = hasTerrain ? sampleObsTerrainAlt(azC) : 0.0;
-          const pt = azAltToDisc(azC, hC);
-          if (pt.r > 982.0) continue;
-          el('circle', {
-            cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: 3.4,
-            fill: 'var(--paper)', stroke: col, 'stroke-width': 1.6, opacity: 0.92
-          }, gHel);
-          const hSuffix = (hasTerrain && Math.abs(hC) >= 0.35) ? ` ${hC >= 0 ? '+' : ''}${hC.toFixed(1)}°` : '';
-          const gT = el('g', {
-            class: 'upright-disc-text',
-            'data-ux': pt.x.toFixed(1),
-            'data-uy': pt.y.toFixed(1),
-            'data-baserot': '0',
-            'data-translate': '1',
-            transform: `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${txtRot.toFixed(2)})`
-          }, gHel);
-          const tEl = el('text', {
-            x: dxLocal, y: dyLocal,
-            class: 'horizon-cardinal-tag',
-            fill: col,
-            'text-anchor': 'middle',
-            'dominant-baseline': 'central'
-          }, gT);
-          tEl.textContent = baseTxt + hSuffix;
+            d: shadeD,
+            class: 'horizon-below-shade',
+            'fill-rule': southPoleAbove ? 'nonzero' : 'evenodd'
+          }, _horRigidG);
         }
 
-        if (hasTerrain && Number(curObsTerrainProfile.max_alt_deg) >= 1.5) {
-          const pkAz = Number(curObsTerrainProfile.max_alt_az) || 0;
-          const pkAlt = Number(curObsTerrainProfile.max_alt_deg) || 0;
-          const nearCard = [0, 90, 180, 270, 360].some(c => Math.abs(pkAz - c) < 16);
-          const ptPk = azAltToDisc(pkAz, pkAlt);
-          if (ptPk.r <= 982.0) {
+        // 2. If 360° real DEM skyline is active, draw subtle 0° mathematical reference horizon + mountain silhouette band
+        if (hasTerrain) {
+          const zeroPts = [];
+          for (let az = 0; az < 360; az += 3) {
+            zeroPts.push(azAltToDisc(az, 0.0));
+          }
+          const zeroLoopD = buildClosedLoopD(zeroPts);
+          if (showHorizonLine && zeroLoopD && activeLoopD) {
+            el('path', {
+              d: zeroLoopD + ' ' + activeLoopD,
+              class: 'horizon-ridge-band',
+              'fill-rule': 'evenodd'
+            }, _horRigidG);
+            el('path', {
+              d: zeroLoopD,
+              fill: 'none',
+              stroke: 'var(--ink-faint)',
+              'stroke-width': 0.95,
+              'stroke-dasharray': '4,4',
+              opacity: 0.45
+            }, _horRigidG);
+          }
+        }
+
+        // 3. Active Horizon Curve: East Rising Half (0°..180°, Amber-Gold) & West Setting Half (180°..360°, Rose-Crimson)
+        const buildArcHalf = (azStart, azEnd) => {
+          let dStr = '', penDown = false;
+          for (let az = azStart; az <= azEnd; az += stepAz) {
+            const h = hasTerrain ? sampleObsTerrainAlt(az) : 0.0;
+            const pt = azAltToDisc(az, h);
+            if (pt.r > 1060.0) { penDown = false; continue; }
+            dStr += (penDown ? 'L' : 'M') + pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
+            penDown = true;
+          }
+          return dStr;
+        };
+        const eastD = buildArcHalf(0, 180);
+        const westD = buildArcHalf(180, 360);
+        const sw = showHorizonLine ? (hasTerrain ? 2.1 : 1.75) : 1.25;
+        const opE = showHorizonLine ? 0.90 : 0.52;
+        const opW = showHorizonLine ? 0.86 : 0.46;
+        if (eastD) {
+          const attrsE = { d: eastD, fill: 'none', stroke: '#d97706', 'stroke-width': sw, opacity: opE, 'stroke-linejoin': 'round' };
+          if (!hasTerrain || !showHorizonLine) attrsE['stroke-dasharray'] = '7,4';
+          el('path', attrsE, _horRigidG);
+        }
+        if (westD) {
+          const attrsW = { d: westD, fill: 'none', stroke: '#e11d48', 'stroke-width': sw, opacity: opW, 'stroke-linejoin': 'round' };
+          if (!hasTerrain || !showHorizonLine) attrsW['stroke-dasharray'] = '5,3.5';
+          el('path', attrsW, _horRigidG);
+        }
+
+        // 4. Upright Cardinal Horizon Intersection Tags & Highest Mountain Ridge Marker
+        if (showHorizonLine) {
+          const discAngle = manualRotOverride ? rotDeg : lstToRotDeg(lstDeg);
+          const txtRot = -discAngle;
+          _horRigidG._tagRot = txtRot;
+          const eastOnRightCard = (isMirrored || facingNorthHorizon);
+          const northAtBottomCard = (!isMirrored && facingNorthHorizon);
+          const cardinals = [
+            [0, '北地平', 'var(--ink-soft)', 0, northAtBottomCard ? -13 : 13],
+            [90, '东升', '#d97706', eastOnRightCard ? -17 : 17, 0],
+            [180, '南地平', 'var(--accent-strong)', 0, northAtBottomCard ? 13 : -13],
+            [270, '西落', '#e11d48', eastOnRightCard ? 17 : -17, 0]
+          ];
+          for (const [azC, baseTxt, col, dxLocal, dyLocal] of cardinals) {
+            const hC = hasTerrain ? sampleObsTerrainAlt(azC) : 0.0;
+            const pt = azAltToDisc(azC, hC);
+            if (pt.r > 982.0) continue;
             el('circle', {
-              cx: ptPk.x.toFixed(1), cy: ptPk.y.toFixed(1), r: 3.8,
-              fill: '#d97706', stroke: 'var(--paper)', 'stroke-width': 1.3
-            }, gHel);
-            if (!nearCard) {
-              const gPk = el('g', {
-                class: 'upright-disc-text',
-                'data-ux': ptPk.x.toFixed(1),
-                'data-uy': ptPk.y.toFixed(1),
-                'data-baserot': '0',
-                'data-translate': '1',
-                transform: `translate(${ptPk.x.toFixed(1)},${ptPk.y.toFixed(1)}) rotate(${txtRot.toFixed(2)})`
-              }, gHel);
-              const tPk = el('text', {
-                x: 0, y: -13,
-                class: 'horizon-cardinal-tag',
-                fill: '#d97706',
-                'text-anchor': 'middle',
-                'dominant-baseline': 'central'
-              }, gPk);
-              tPk.textContent = `▲山脊 +${pkAlt.toFixed(1)}°`;
+              cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: 3.4,
+              fill: 'var(--paper)', stroke: col, 'stroke-width': 1.6, opacity: 0.92
+            }, _horRigidG);
+            const hSuffix = (hasTerrain && Math.abs(hC) >= 0.35) ? ` ${hC >= 0 ? '+' : ''}${hC.toFixed(1)}°` : '';
+            const gT = el('g', {
+              class: 'horizon-upright-tag',
+              'data-ux': pt.x.toFixed(1),
+              'data-uy': pt.y.toFixed(1),
+              transform: `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${txtRot.toFixed(2)})`
+            }, _horRigidG);
+            const tEl = el('text', {
+              x: dxLocal, y: dyLocal,
+              class: 'horizon-cardinal-tag',
+              fill: col,
+              'text-anchor': 'middle',
+              'dominant-baseline': 'central'
+            }, gT);
+            tEl.textContent = baseTxt + hSuffix;
+          }
+
+          if (hasTerrain && Number(curObsTerrainProfile.max_alt_deg) >= 1.5) {
+            const pkAz = Number(curObsTerrainProfile.max_alt_az) || 0;
+            const pkAlt = Number(curObsTerrainProfile.max_alt_deg) || 0;
+            const nearCard = [0, 90, 180, 270, 360].some(c => Math.abs(pkAz - c) < 16);
+            const ptPk = azAltToDisc(pkAz, pkAlt);
+            if (ptPk.r <= 982.0) {
+              el('circle', {
+                cx: ptPk.x.toFixed(1), cy: ptPk.y.toFixed(1), r: 3.8,
+                fill: '#d97706', stroke: 'var(--paper)', 'stroke-width': 1.3
+              }, _horRigidG);
+              if (!nearCard) {
+                const gPk = el('g', {
+                  class: 'horizon-upright-tag',
+                  'data-ux': ptPk.x.toFixed(1),
+                  'data-uy': ptPk.y.toFixed(1),
+                  transform: `translate(${ptPk.x.toFixed(1)},${ptPk.y.toFixed(1)}) rotate(${txtRot.toFixed(2)})`
+                }, _horRigidG);
+                const tPk = el('text', {
+                  x: 0, y: -13,
+                  class: 'horizon-cardinal-tag',
+                  fill: '#d97706',
+                  'text-anchor': 'middle',
+                  'dominant-baseline': 'central'
+                }, gPk);
+                tPk.textContent = `▲山脊 +${pkAlt.toFixed(1)}°`;
+              }
             }
           }
         }
       }
+    } else {
+      if (_horRigidG && _horRigidG.parentNode) _horRigidG.parentNode.removeChild(_horRigidG);
+      _horRigidG = null;
+      _horCacheKey = '';
     }
 
-    if (showHeliacalMarkers) {
-      if (riseRingsD) {
-        el('path', { d: riseRingsD, class: 'heliacal-rise-ring', opacity: 0.90 }, gHel);
-      }
-      if (setRingsD) {
-        el('path', { d: setRingsD, class: 'heliacal-set-ring', opacity: 0.88 }, gHel);
+    const ringSig = showHeliacalMarkers ? `${riseRingsD.length}:${setRingsD.length}:${riseRingsD.slice(0, 48)}:${setRingsD.slice(0, 48)}` : 'OFF';
+    if (ringSig !== _horLastRingSig) {
+      _horLastRingSig = ringSig;
+      if (_helRingsG && _helRingsG.parentNode) _helRingsG.parentNode.removeChild(_helRingsG);
+      _helRingsG = null;
+      if (showHeliacalMarkers && (riseRingsD || setRingsD)) {
+        _helRingsG = el('g', { id: 'heliacal-rings-g' }, gHel);
+        if (riseRingsD) el('path', { d: riseRingsD, class: 'heliacal-rise-ring', opacity: 0.90 }, _helRingsG);
+        if (setRingsD) el('path', { d: setRingsD, class: 'heliacal-set-ring', opacity: 0.88 }, _helRingsG);
       }
     }
   }
@@ -6106,7 +6229,9 @@
 
   function updateDynamicStarVisibility() {
     if (!starBucketNodes.length || !epochStars.length) return;
-    ensureHeliacalDayCache();
+    if (!astroPlaying || showHeliacalMarkers || heliacalFilterMode !== 'all') {
+      ensureHeliacalDayCache();
+    }
 
     const latDeg = (curObsSite && Number.isFinite(curObsSite.lat)) ? curObsSite.lat : 34.62;
     const phi = latDeg * Math.PI / 180.0;
@@ -6124,23 +6249,27 @@
     const mZen = zenithLimitingMag(sunAltDeg);
 
     const sunAltEl = document.getElementById('sun-alt-readout');
-    if (sunAltEl) {
+    if (sunAltEl && (!astroPlaying || (!isImmersiveFullscreen && document.body.classList.contains('right-dock-open')))) {
       const phaseTxt = sunAltDeg > 0 ? '昼' : (sunAltDeg > -6 ? '民用晨昏' : (sunAltDeg > -12 ? '航海晨昏' : (sunAltDeg > -18 ? '天文晨昏' : '黑夜')));
       sunAltEl.textContent = `太阳 ${sunAltDeg >= 0 ? '+' : ''}${sunAltDeg.toFixed(1)}° (${phaseTxt})`;
     }
 
     const isDotGlow = (starGlyphStyle === 'dot_glow');
-    const bucketOuter = isDotGlow ? null : STAR_BUCKET_ALPHAS.map(() => ({ '6': '', 'z': '', '5': '', '4': '', 'q': '', '3': '', '2': '', '1': '' }));
-    const bucketHole = isDotGlow ? null : STAR_BUCKET_ALPHAS.map(() => ({ '3': '', '2': '', '1': '' }));
-    const bHaloOuter = isDotGlow ? STAR_BUCKET_ALPHAS.map(() => '') : null;
-    const bHaloMid = isDotGlow ? STAR_BUCKET_ALPHAS.map(() => '') : null;
-    const bHaloInner = isDotGlow ? STAR_BUCKET_ALPHAS.map(() => '') : null;
-    const bCore = isDotGlow ? STAR_BUCKET_ALPHAS.map(() => '') : null;
     const isOrig1628Scan = (origScanEnabled && epochYear === 1628);
     const useDyn = dynamicStarBrightness && !isOrig1628Scan;
     const allMagsOn = (enabledMagSet.size === ALL_MAG_KEYS.length);
     const isFiltering = (!allMagsOn || onlyNakedEyeVisible || heliacalFilterMode !== 'all') && !isOrig1628Scan;
-    const shownGroupSet = new Set();
+
+    // Instant O(1) playback fast-path when all stars are already in full-brightness bucket 5 (恒定亮度)
+    if (astroPlaying && !useDyn && !isFiltering && !showHeliacalMarkers && _starBucketsStaticFull) {
+      renderLocalHorizonAndHeliacalLayer(lstDeg, latDeg, '', '');
+      return;
+    }
+
+    const shownGroupSet = isFiltering ? new Set() : null;
+    const nBuckets = STAR_BUCKET_ALPHAS.length;
+    const bucketDirty = new Array(nBuckets).fill(!_starBucketsPopulated);
+    let anyBucketDirty = !_starBucketsPopulated;
 
     let shownCnt = 0, eyeCnt = 0;
     let riseRingsD = '', setRingsD = '';
@@ -6150,6 +6279,11 @@
       const st = epochStars[idx];
       if (!st.visible) {
         st.shownNow = false;
+        if (st._lastBIdx !== -1) {
+          if (st._lastBIdx >= 0 && st._lastBIdx < nBuckets) bucketDirty[st._lastBIdx] = true;
+          st._lastBIdx = -1;
+          anyBucketDirty = true;
+        }
         continue;
       }
       const ev = evalStarTwilightMarginFast(st, cosLst, sinLst, sinPhi, cosPhi, sinSunDec, cosSunDec, cosSunRa, sinSunRa, sunAltDeg, mZen, checkTerrainOccult);
@@ -6162,18 +6296,30 @@
       st.eyeVisNow = eyeVis;
       if (eyeVis) eyeCnt++;
 
+      let filteredOut = false;
       if (!isOrig1628Scan) {
-        if (!enabledMagSet.has(st.mKey)) { st.shownNow = false; continue; }
-        if (heliacalFilterMode === 'rise' && st.heliacal !== 'rise') { st.shownNow = false; continue; }
-        if (heliacalFilterMode === 'set' && st.heliacal !== 'set') { st.shownNow = false; continue; }
-        if (heliacalFilterMode === 'both' && !st.heliacal) { st.shownNow = false; continue; }
-        if (onlyNakedEyeVisible && !eyeVis) { st.shownNow = false; continue; }
+        if (!enabledMagSet.has(st.mKey)) filteredOut = true;
+        else if (heliacalFilterMode === 'rise' && st.heliacal !== 'rise') filteredOut = true;
+        else if (heliacalFilterMode === 'set' && st.heliacal !== 'set') filteredOut = true;
+        else if (heliacalFilterMode === 'both' && !st.heliacal) filteredOut = true;
+        else if (onlyNakedEyeVisible && !eyeVis) filteredOut = true;
+      }
+      if (filteredOut) {
+        st.shownNow = false;
+        if (st._lastBIdx !== -1) {
+          if (st._lastBIdx >= 0 && st._lastBIdx < nBuckets) bucketDirty[st._lastBIdx] = true;
+          st._lastBIdx = -1;
+          anyBucketDirty = true;
+        }
+        continue;
       }
 
       st.shownNow = true;
       shownCnt++;
-      const gk = starGroupKeys[idx];
-      if (gk) shownGroupSet.add(gk);
+      if (shownGroupSet) {
+        const gk = starGroupKeys[idx];
+        if (gk) shownGroupSet.add(gk);
+      }
 
       let bIdx = 5;
       if (useDyn) {
@@ -6190,19 +6336,15 @@
         }
       }
 
-      const mKey = st.mKey;
-      if (isDotGlow) {
-        bHaloOuter[bIdx] += st.haloOuterD;
-        bHaloMid[bIdx] += st.haloMidD;
-        bHaloInner[bIdx] += st.haloInnerD;
-        bCore[bIdx] += st.coreD;
-      } else {
-        bucketOuter[bIdx][mKey] += st.outerD;
-        if (st.holeD) bucketHole[bIdx][mKey] += st.holeD;
+      if (st._lastBIdx !== bIdx) {
+        if (st._lastBIdx >= 0 && st._lastBIdx < nBuckets) bucketDirty[st._lastBIdx] = true;
+        bucketDirty[bIdx] = true;
+        st._lastBIdx = bIdx;
+        anyBucketDirty = true;
       }
 
       if (st.heliacal && showHeliacalMarkers) {
-        const spec = STAR_SPEC[mKey] || STAR_SPEC['3'];
+        const spec = STAR_SPEC[st.mKey] || STAR_SPEC['3'];
         const rr = (spec.rOut || spec.r || 6.0) + 4.2;
         const ringPath = `M${(st.cx - rr).toFixed(1)},${st.cy.toFixed(1)}a${rr.toFixed(1)},${rr.toFixed(1)} 0 1,0 ${(2 * rr).toFixed(1)},0a${rr.toFixed(1)},${rr.toFixed(1)} 0 1,0 ${(-2 * rr).toFixed(1)},0`;
         if (st.heliacal === 'rise') riseRingsD += ringPath;
@@ -6213,25 +6355,56 @@
     activeShownStarCount = shownCnt;
     activeEyeVisCount = eyeCnt;
 
-    for (let b = 0; b < STAR_BUCKET_ALPHAS.length; b++) {
-      const node = starBucketNodes[b];
-      if (node.isDotGlow) {
-        node.haloOuterEl.setAttribute('d', bHaloOuter[b]);
-        node.haloMidEl.setAttribute('d', bHaloMid[b]);
-        node.haloInnerEl.setAttribute('d', bHaloInner[b]);
-        node.coreEl.setAttribute('d', bCore[b]);
-      } else {
-        for (const mKey of ['6', 'z', '5', '4', 'q', '3', '2', '1']) {
-          node.outer[mKey].setAttribute('d', bucketOuter[b][mKey]);
-          if (node.hole[mKey]) node.hole[mKey].setAttribute('d', bucketHole[b][mKey] || '');
+    // Only rebuild & mutate SVG <path d="..."> for brightness buckets whose star membership actually changed!
+    if (anyBucketDirty) {
+      const bucketOuter = isDotGlow ? null : bucketDirty.map(d => d ? ({ '6': '', 'z': '', '5': '', '4': '', 'q': '', '3': '', '2': '', '1': '' }) : null);
+      const bucketHole = isDotGlow ? null : bucketDirty.map(d => d ? ({ '3': '', '2': '', '1': '' }) : null);
+      const bHaloOuter = isDotGlow ? new Array(nBuckets).fill('') : null;
+      const bHaloMid = isDotGlow ? new Array(nBuckets).fill('') : null;
+      const bHaloInner = isDotGlow ? new Array(nBuckets).fill('') : null;
+      const bCore = isDotGlow ? new Array(nBuckets).fill('') : null;
+
+      for (let idx = 0; idx < epochStars.length; idx++) {
+        const st = epochStars[idx];
+        const b = st._lastBIdx;
+        if (b < 0 || !bucketDirty[b]) continue;
+        if (isDotGlow) {
+          bHaloOuter[b] += st.haloOuterD;
+          bHaloMid[b] += st.haloMidD;
+          bHaloInner[b] += st.haloInnerD;
+          bCore[b] += st.coreD;
+        } else {
+          const mKey = st.mKey;
+          bucketOuter[b][mKey] += st.outerD;
+          if (st.holeD) bucketHole[b][mKey] += st.holeD;
         }
       }
+
+      for (let b = 0; b < nBuckets; b++) {
+        if (!bucketDirty[b]) continue;
+        const node = starBucketNodes[b];
+        if (node.isDotGlow) {
+          node.haloOuterEl.setAttribute('d', bHaloOuter[b]);
+          node.haloMidEl.setAttribute('d', bHaloMid[b]);
+          node.haloInnerEl.setAttribute('d', bHaloInner[b]);
+          node.coreEl.setAttribute('d', bCore[b]);
+        } else {
+          for (const mKey of ['6', 'z', '5', '4', 'q', '3', '2', '1']) {
+            node.outer[mKey].setAttribute('d', bucketOuter[b][mKey]);
+            if (node.hole[mKey]) node.hole[mKey].setAttribute('d', bucketHole[b][mKey] || '');
+          }
+        }
+      }
+      _starBucketsPopulated = true;
     }
+    _starBucketsStaticFull = (_starBucketsPopulated && !useDyn && !isFiltering && !isOrig1628Scan);
 
     renderLocalHorizonAndHeliacalLayer(lstDeg, latDeg, riseRingsD, setRingsD);
     syncFilteredEdgesAndLabels(isFiltering, shownGroupSet);
-    if (customChains.length) renderCustomStarLines(true);
-    updateMagFilterSummaryUi();
+    if (customChains.length && (!astroPlaying || _lastCustomLinesFilterSig !== _lastEdgeFilterSig)) {
+      renderCustomStarLines(true);
+    }
+    if (!astroPlaying) updateMagFilterSummaryUi();
   }
 
   function describeActiveMagFilterShort() {
@@ -8502,7 +8675,24 @@
   function renderCustomStarLines(skipUiList) {
     const g = document.getElementById('layer-custom-lines');
     if (!g) return;
+    _astroCustomLinesRev++;
+    _lastCustomLinesFilterSig = _lastEdgeFilterSig;
+    _uprightTextCache = null;
     g.innerHTML = '';
+
+    // Batch all wide-glow and soft-glow paths into TWO single filter-backed groups (instead of 2*N filters!)
+    // and tightly fit the SVG filter region to actual rendered path bounds for >10x faster Gaussian blur.
+    const gWide = el('g', { id: 'custom-lines-wide-glow-g', filter: 'url(#custom-line-wide-glow)' }, g);
+    const gSoft = el('g', { id: 'custom-lines-soft-glow-g', filter: 'url(#custom-line-soft-glow)' }, g);
+    const gCore = el('g', { id: 'custom-lines-core-g' }, g);
+    let hasWideGlow = false, hasSoftGlow = false;
+    let minBX = Infinity, minBY = Infinity, maxBX = -Infinity, maxBY = -Infinity;
+    const expandBBox = (px, py) => {
+      if (px < minBX) minBX = px;
+      if (px > maxBX) maxBX = px;
+      if (py < minBY) minBY = py;
+      if (py > maxBY) maxBY = py;
+    };
 
     for (const chain of customChains) {
       if (!Array.isArray(chain.stars) || !chain.stars.length) continue;
@@ -8571,10 +8761,12 @@
         const steps = ang > 60 ? 16 : (ang > 32 ? 10 : (ang > 14 ? 6 : 1));
         let subD = '';
         if (steps === 1) {
+          if (segShown) { expandBBox(n1.cx, n1.cy); expandBBox(n2.cx, n2.cy); }
           subD = `M${n1.cx.toFixed(1)},${n1.cy.toFixed(1)}L${n2.cx.toFixed(1)},${n2.cy.toFixed(1)}`;
         } else {
           for (let s = 0; s <= steps; s++) {
             const [px, py] = (s === 0) ? [n1.cx, n1.cy] : (s === steps ? [n2.cx, n2.cy] : slerpDiscPt(s / steps));
+            if (segShown) expandBBox(px, py);
             subD += (s === 0 ? 'M' : 'L') + px.toFixed(1) + ',' + py.toFixed(1);
           }
         }
@@ -8601,7 +8793,7 @@
             'data-baserot': '0'
           };
           if (Math.abs(counterRot) > 0.05) tAttrs.transform = `rotate(${counterRot.toFixed(2)} ${lx} ${ly})`;
-          const tEl = el('text', tAttrs, g);
+          const tEl = el('text', tAttrs, gCore);
           tEl.textContent = `${ang.toFixed(1)}°`;
         }
       }
@@ -8615,7 +8807,7 @@
           'stroke-dasharray': '3.5,4.5',
           'stroke-linecap': 'round',
           opacity: 0.18
-        }, g);
+        }, gCore);
       }
 
       if (pathD) {
@@ -8638,11 +8830,11 @@
               'stroke-width': +(baseW * (2.5 + gNorm * 5.0)).toFixed(2),
               'stroke-linecap': 'round',
               'stroke-linejoin': 'round',
-              filter: 'url(#custom-line-wide-glow)',
               opacity: +(isDarkTheme ? (gNorm * 0.50) : (gNorm * 0.34)).toFixed(3)
             };
             if (dashStr) wideAttrs['stroke-dasharray'] = dashStr;
-            el('path', wideAttrs, g);
+            el('path', wideAttrs, gWide);
+            hasWideGlow = true;
           }
           const softAttrs = {
             d: pathD,
@@ -8651,11 +8843,11 @@
             'stroke-width': +(baseW * (1.75 + gNorm * 2.4)).toFixed(2),
             'stroke-linecap': 'round',
             'stroke-linejoin': 'round',
-            filter: 'url(#custom-line-soft-glow)',
             opacity: +(isDarkTheme ? (0.12 + gNorm * 0.54) : (0.09 + gNorm * 0.38)).toFixed(3)
           };
           if (dashStr) softAttrs['stroke-dasharray'] = dashStr;
-          el('path', softAttrs, g);
+          el('path', softAttrs, gSoft);
+          hasSoftGlow = true;
         }
 
         const lineAttrs = {
@@ -8668,7 +8860,7 @@
           opacity: +Math.min(1.0, 0.88 + gNorm * 0.12).toFixed(3)
         };
         if (dashStr) lineAttrs['stroke-dasharray'] = dashStr;
-        el('path', lineAttrs, g);
+        el('path', lineAttrs, gCore);
 
         // Specular starlight filament inside the core stroke when glow intensity is prominent (>=30%)
         if (gNorm >= 0.30) {
@@ -8682,7 +8874,7 @@
             opacity: +Math.min(0.72, (gNorm - 0.25) * (isDarkTheme ? 0.68 : 0.42)).toFixed(3)
           };
           if (dashStr) coreGlowAttrs['stroke-dasharray'] = dashStr;
-          el('path', coreGlowAttrs, g);
+          el('path', coreGlowAttrs, gCore);
         }
       }
 
@@ -8699,9 +8891,25 @@
             stroke: col,
             'stroke-width': 1.5,
             opacity: 0.88
-          }, g);
+          }, gCore);
         }
       }
+    }
+
+    if (!hasWideGlow) gWide.remove();
+    if (!hasSoftGlow) gSoft.remove();
+    if ((hasWideGlow || hasSoftGlow) && Number.isFinite(minBX)) {
+      const pad = 72;
+      const fx = Math.max(-1300, Math.floor(minBX - pad));
+      const fy = Math.max(-1300, Math.floor(minBY - pad));
+      const fx2 = Math.min(1300, Math.ceil(maxBX + pad));
+      const fy2 = Math.min(1300, Math.ceil(maxBY + pad));
+      const fw = Math.max(64, fx2 - fx);
+      const fh = Math.max(64, fy2 - fy);
+      const fSoft = document.getElementById('custom-line-soft-glow');
+      const fWide = document.getElementById('custom-line-wide-glow');
+      if (fSoft) { fSoft.setAttribute('x', fx); fSoft.setAttribute('y', fy); fSoft.setAttribute('width', fw); fSoft.setAttribute('height', fh); }
+      if (fWide) { fWide.setAttribute('x', fx); fWide.setAttribute('y', fy); fWide.setAttribute('width', fw); fWide.setAttribute('height', fh); }
     }
 
     if (!skipUiList) syncCustomLinesUiList();
@@ -9517,6 +9725,7 @@
       renderCustomStarLines();
       scheduleDiscBake(30);
     } else {
+      if (astroGpuActive) exitAstroGpuPlay();
       clearHighlight();
       pinnedAst = null;
       drawDockVisible = true;
@@ -9795,6 +10004,10 @@
   const svg = document.getElementById('chart-svg');
   const discTexCanvas = document.getElementById('disc-tex-canvas');
   const discTexCtx = discTexCanvas.getContext('2d', { alpha: true });
+  const astroPlateCanvas = document.getElementById('astro-plate-canvas');
+  const astroPlateCtx = astroPlateCanvas ? astroPlateCanvas.getContext('2d', { alpha: true }) : null;
+  const astroDynCanvas = document.getElementById('astro-dyn-canvas');
+  const astroDynCtx = astroDynCanvas ? astroDynCanvas.getContext('2d', { alpha: true }) : null;
   const navCompassSvg = document.getElementById('nav-compass-svg');
   const stage = document.getElementById('stage');
   const vpRoot = document.getElementById('viewport-root');
@@ -9814,6 +10027,19 @@
   let stageW = window.innerWidth, stageH = window.innerHeight;
   let stageCX = stageW * 0.5, stageCY = stageH * 0.5;
   let svgPxPerUnit = Math.min(stageW, stageH) / 2560.0;
+  let astroDynDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeAstroDynCanvas() {
+    if (!astroDynCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    astroDynDpr = dpr;
+    const tw = Math.max(1, Math.round(stageW * dpr));
+    const th = Math.max(1, Math.round(stageH * dpr));
+    if (astroDynCanvas.width !== tw || astroDynCanvas.height !== th) {
+      astroDynCanvas.width = tw;
+      astroDynCanvas.height = th;
+    }
+  }
 
   function updateStageMetrics() {
     const r = stage.getBoundingClientRect();
@@ -9822,12 +10048,17 @@
     stageCX = r.left + stageW * 0.5;
     stageCY = r.top + stageH * 0.5;
     svgPxPerUnit = Math.min(stageW, stageH) / 2560.0;
+    resizeAstroDynCanvas();
   }
   updateStageMetrics();
   window.addEventListener('resize', () => {
     updateStageMetrics();
     syncProxyTransform();
-    if (!fastNavActive) commitViewportTransform();
+    if (astroGpuActive) {
+      renderAstroDynCanvasNow();
+    } else if (!fastNavActive) {
+      commitViewportTransform();
+    }
   });
 
   // Persistent 3584x3584 GPU TextureLayer of the unrotated sky disc (#disc-rotate), baked once when idle
@@ -9835,6 +10066,11 @@
   const DISC_TEX_SIZE = 3584;
   discTexCanvas.width = DISC_TEX_SIZE;
   discTexCanvas.height = DISC_TEX_SIZE;
+  const ASTRO_PLATE_SIZE = 3072;
+  if (astroPlateCanvas) {
+    astroPlateCanvas.width = ASTRO_PLATE_SIZE;
+    astroPlateCanvas.height = ASTRO_PLATE_SIZE;
+  }
   let discTexReady = false;
   let discBakeTimer = null;
   let discBakeIdleId = null;
@@ -9842,6 +10078,813 @@
   let discBakeGen = 0;
   let lastBakeMs = 0;
   const CSS_VAR_RE = /var\((--[a-z0-9-]+)\)/g;
+
+  // =========================================================================
+  // 9A. HYBRID 60/120 FPS GPU PLAYBACK ENGINE (#astro-plate-canvas + #astro-dyn-canvas)
+  //     - Static sky disc (rings, grid, Milky Way, edges, full Gaussian-glow custom lines)
+  //       rotates on the GPU compositor thread via CSS translate3d/scale/rotate (~0.05 ms/frame).
+  //     - Dynamic overlay canvas draws crisp DPR-native stars (pre-rendered sprites),
+  //       100% upright CJK labels (pre-rendered sprite atlas), locked stationary horizon veil/arcs,
+  //       and live ecliptic Sun in < 1.8 ms/frame, while #chart-svg stays hidden (0 Skia SVG cost!).
+  // =========================================================================
+  let astroGpuActive = false;
+  let _astroPlateReady = false;
+  let _astroPlateBakedKey = '';
+  let _astroPlateGen = 0;
+  let _astroPlateBaking = false;
+  let _astroGpuExitRaf = null;
+  let _astroStarSpritesKey = '';
+  let _astroStarSprites = null;
+  let _astroLabelAtlasKey = '';
+  let _astroLabelAtlas = null;
+  let _astroHorCacheKey = '';
+  let _astroHorCache = null;
+  let _astroThemeStyleKey = '';
+  let _astroThemeStyle = null;
+  let _astroGpuLastEvalMs = 0;
+  let _astroGpuLastEvalLst = -999;
+  let _astroGpuLastEvalDay = -999;
+  let _astroGpuShownGroups = null;
+  let _astroGpuHelRiseList = [];
+  let _astroGpuHelSetList = [];
+  const _astroGpuBuckets = [[], [], [], [], [], []];
+
+  function getAstroThemeStyle() {
+    const k = `${currentTheme}|${isTransparentTheme(currentTheme) ? 1 : 0}|${shjOverlayActive ? 1 : 0}`;
+    if (_astroThemeStyleKey === k && _astroThemeStyle) return _astroThemeStyle;
+    const cs = getComputedStyle(document.body);
+    const v = (name, fb) => (cs.getPropertyValue(name).trim() || fb);
+    const isTrans = isTransparentTheme(currentTheme);
+    let horShade = 'rgba(44, 35, 28, 0.125)';
+    let horRidge = 'rgba(180, 110, 36, 0.16)';
+    let helRiseCol = '#d97706';
+    let helSetCol = '#e11d48';
+    if (currentTheme === 'standard' || currentTheme === 'modern') {
+      horShade = 'rgba(31, 37, 44, 0.12)';
+    } else if (currentTheme === 'paper' || currentTheme === 'transparent-ink') {
+      horShade = 'rgba(17, 17, 17, 0.075)';
+      horRidge = 'rgba(17, 17, 17, 0.12)';
+    } else if (currentTheme === 'night' || currentTheme === 'transparent-white') {
+      horShade = 'rgba(4, 8, 16, 0.36)';
+      horRidge = 'rgba(245, 158, 11, 0.20)';
+      helRiseCol = '#fbbf24';
+      helSetCol = '#fb7185';
+    }
+    const paperCol = v('--paper', '#f5eedc');
+    let horTagStroke = paperCol;
+    if (currentTheme === 'transparent-ink') horTagStroke = 'rgba(248, 243, 230, 0.92)';
+    else if (currentTheme === 'transparent-white') horTagStroke = 'rgba(4, 8, 16, 0.92)';
+
+    _astroThemeStyle = {
+      fontSerif: v('--font-serif', 'serif'),
+      paper: paperCol,
+      inkSoft: v('--ink-soft', '#666'),
+      inkFaint: v('--ink-faint', '#888'),
+      accentStrong: v('--accent-strong', '#b45309'),
+      sunHalo: v('--sun-halo', '#fbbf24'),
+      sunFill: v('--sun-fill', '#fde68a'),
+      sunStroke: v('--sun-stroke', '#d97706'),
+      sunText: v('--sun-text', '#fbbf24'),
+      starInk: v('--star-ink', '#1c1814'),
+      starHalo: v('--star-dot-halo', '#fff6d6'),
+      starCore: v('--star-dot-core', '#ffffff'),
+      opOut: parseFloat(v('--star-halo-op-outer', '0.12')) || 0.12,
+      opMid: parseFloat(v('--star-halo-op-mid', '0.24')) || 0.24,
+      opIn: parseFloat(v('--star-halo-op-inner', '0.42')) || 0.42,
+      lblInk: v('--sky-label-ink', '#221c15'),
+      lblSmallInk: v('--sky-label-small-ink', v('--sky-label-ink', '#221c15')),
+      lblMansionInk: v('--sky-label-mansion-ink', v('--sky-label-ink', '#221c15')),
+      lblUseStroke: !isTrans || shjOverlayActive,
+      lblStrokeCol: shjOverlayActive
+        ? (currentTheme === 'transparent-white' ? 'rgba(4, 8, 16, 0.92)' : (currentTheme === 'transparent-ink' ? 'rgba(248, 243, 230, 0.94)' : paperCol))
+        : paperCol,
+      isTrans,
+      horShade,
+      horRidge,
+      horTagStroke,
+      helRiseCol,
+      helSetCol
+    };
+    _astroThemeStyleKey = k;
+    return _astroThemeStyle;
+  }
+
+  function getAstroPlateKey() {
+    const staticLayers = [];
+    document.querySelectorAll('[data-layer]').forEach(chk => {
+      const lid = chk.getAttribute('data-layer');
+      if (lid && lid !== 'layer-stars' && lid !== 'layer-labels') {
+        staticLayers.push(lid + ':' + (chk.checked ? '1' : '0'));
+      }
+    });
+    const nightOp = (currentTheme === 'night' && typeof nightTextOpacityPct === 'number') ? nightTextOpacityPct : 100;
+    return [
+      epochYear, currentTheme, isMirrored ? 1 : 0, facingNorthHorizon ? 1 : 0,
+      showSouthSupp ? 1 : 0, properMotionEnabled ? 1 : 0, fenyeMode, zodiacMode, symMode,
+      showPrecGuides ? 1 : 0, nightOp, shjOverlayActive ? 1 : 0,
+      _astroCustomLinesRev, _lastEdgeFilterSig, staticLayers.join(',')
+    ].join('|');
+  }
+
+  function ensureAstroStarSprites() {
+    const st = getAstroThemeStyle();
+    const key = `${_astroThemeStyleKey}|${starGlyphStyle}`;
+    if (_astroStarSpritesKey === key && _astroStarSprites) return _astroStarSprites;
+    const SPR = 4;
+    const map = {};
+    const keys = ['1', '2', '3', '4', '5', '6', 'z', 'q'];
+    const isDot = (starGlyphStyle === 'dot_glow');
+    for (let k = 0; k < keys.length; k++) {
+      const mKey = keys[k];
+      let padR = 12;
+      if (isDot) {
+        const dg = DOT_GLOW_SPEC[mKey] || DOT_GLOW_SPEC['5'];
+        padR = Math.ceil(dg.rOuter + 2);
+      } else {
+        const sp = STAR_SPEC[mKey] || STAR_SPEC['5'];
+        padR = Math.ceil((sp.rOut || sp.r || 6) + 3);
+      }
+      const c = document.createElement('canvas');
+      c.width = padR * 2 * SPR;
+      c.height = padR * 2 * SPR;
+      const g = c.getContext('2d');
+      g.scale(SPR, SPR);
+      g.translate(padR, padR);
+      if (isDot) {
+        const dg = DOT_GLOW_SPEC[mKey] || DOT_GLOW_SPEC['5'];
+        g.fillStyle = st.starHalo;
+        g.globalAlpha = st.opOut;
+        g.beginPath(); g.arc(0, 0, dg.rOuter, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = st.opMid;
+        g.beginPath(); g.arc(0, 0, dg.rMid, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = st.opIn;
+        g.beginPath(); g.arc(0, 0, dg.rInner, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1.0;
+        g.fillStyle = st.starCore;
+        if (dg.type === 'nebula') {
+          for (let i = 0; i < NEBULA_DOT_GLOW_OFFSETS.length; i++) {
+            g.beginPath();
+            g.arc(NEBULA_DOT_GLOW_OFFSETS[i][0], NEBULA_DOT_GLOW_OFFSETS[i][1], dg.rDot, 0, Math.PI * 2);
+            g.fill();
+          }
+        } else {
+          g.beginPath(); g.arc(0, 0, dg.rCore, 0, Math.PI * 2); g.fill();
+        }
+      } else {
+        const sp = STAR_SPEC[mKey] || STAR_SPEC['5'];
+        if (sp.type === 'burst') {
+          const pts = BURST_OFFSETS[mKey];
+          g.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) g.moveTo(pts[i][0], pts[i][1]);
+            else g.lineTo(pts[i][0], pts[i][1]);
+          }
+          g.closePath();
+          if (!st.isTrans) { g.fillStyle = st.paper; g.fill(); }
+          g.strokeStyle = st.starInk;
+          g.lineWidth = sp.sw;
+          g.lineJoin = 'miter';
+          g.stroke();
+          if (sp.rHole >= 2.5) {
+            g.beginPath(); g.arc(0, 0, sp.rHole, 0, Math.PI * 2);
+            if (!st.isTrans) { g.fillStyle = st.paper; g.fill(); }
+            g.lineWidth = sp.sw * 0.9;
+            g.stroke();
+          }
+        } else if (sp.type === 'hollow') {
+          g.beginPath(); g.arc(0, 0, sp.r, 0, Math.PI * 2);
+          if (!st.isTrans) { g.fillStyle = st.paper; g.fill(); }
+          g.strokeStyle = st.starInk;
+          g.lineWidth = sp.sw;
+          g.stroke();
+        } else if (sp.type === 'nebula') {
+          g.fillStyle = st.starInk;
+          for (let i = 0; i < NEBULA_OFFSETS.length; i++) {
+            g.beginPath();
+            g.arc(NEBULA_OFFSETS[i][0], NEBULA_OFFSETS[i][1], sp.rDot, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+      }
+      map[mKey] = { canvas: c, halfUnits: padR, sizeUnits: padR * 2 };
+    }
+    _astroStarSprites = map;
+    _astroStarSpritesKey = key;
+    return map;
+  }
+
+  function ensureAstroLabelAtlas() {
+    const st = getAstroThemeStyle();
+    const key = `${epochYear}|${isMirrored ? 1 : 0}|${showSouthSupp ? 1 : 0}|${properMotionEnabled ? 1 : 0}|${_astroThemeStyleKey}|${epochLabelList.length}`;
+    if (_astroLabelAtlasKey === key && _astroLabelAtlas) return _astroLabelAtlas;
+    const SCALE = 2;
+    const ATLAS_W = 2048;
+    const items = [];
+    let curX = 2, curY = 2, rowH = 0;
+    for (let i = 0; i < epochLabelList.length; i++) {
+      const lb = epochLabelList[i];
+      const fontPx = lb.sz === 'l' ? 31 : (lb.sz === 'mansion' ? 19.6 : (lb.sz === 's' ? 13.0 : 15.6));
+      const pad = 6;
+      const span = Math.max(0, lb.chars.length - 1) * lb.step;
+      const wUnits = (lb.dir === 'v' ? fontPx : (span + fontPx)) + pad * 2;
+      const hUnits = (lb.dir === 'v' ? (span + fontPx) : fontPx) + pad * 2;
+      const sw = Math.ceil(wUnits * SCALE);
+      const sh = Math.ceil(hUnits * SCALE);
+      if (curX + sw + 2 > ATLAS_W) {
+        curX = 2;
+        curY += rowH + 2;
+        rowH = 0;
+      }
+      items.push({
+        lx: lb.lx, ly: lb.ly, rot: lb.rot, rotRad: lb.rotRad,
+        groupKey: lb.groupKey, t: lb.t, chars: lb.chars, sz: lb.sz, dir: lb.dir, step: lb.step, fontPx,
+        sx: curX, sy: curY, sw, sh,
+        wUnits: sw / SCALE, hUnits: sh / SCALE,
+        halfW: (sw / SCALE) * 0.5, halfH: (sh / SCALE) * 0.5
+      });
+      curX += sw + 2;
+      if (sh > rowH) rowH = sh;
+    }
+    const atlasH = Math.max(64, curY + rowH + 4);
+    const canvas = document.createElement('canvas');
+    canvas.width = ATLAS_W;
+    canvas.height = atlasH;
+    const g = canvas.getContext('2d');
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    g.lineWidth = 2.6 * SCALE;
+    g.strokeStyle = st.lblStrokeCol;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const wt = (it.sz === 'l' || it.sz === 'mansion') ? '700' : (it.sz === 's' ? '500' : '600');
+      const fill = (it.sz === 'l' || it.sz === 'mansion') ? st.lblMansionInk : (it.sz === 's' ? st.lblSmallInk : st.lblInk);
+      g.font = `${wt} ${(it.fontPx * SCALE).toFixed(1)}px ${st.fontSerif}`;
+      g.fillStyle = fill;
+      const cx = it.sx + it.sw * 0.5;
+      const cy = it.sy + it.sh * 0.5;
+      const nCh = it.chars.length;
+      const stepPx = it.step * SCALE;
+      for (let c = 0; c < nCh; c++) {
+        let px = cx, py = cy;
+        if (it.dir === 'v') py = cy - ((nCh - 1) * stepPx) * 0.5 + c * stepPx;
+        else if (it.dir === 'hr') px = cx + ((nCh - 1) * stepPx) * 0.5 - c * stepPx;
+        else px = cx - ((nCh - 1) * stepPx) * 0.5 + c * stepPx;
+        if (st.lblUseStroke) g.strokeText(it.chars[c], px, py);
+        g.fillText(it.chars[c], px, py);
+      }
+    }
+    _astroLabelAtlas = { canvas, items };
+    _astroLabelAtlasKey = key;
+    return _astroLabelAtlas;
+  }
+
+  function ensureAstroHorizonCache(latDeg) {
+    const hasTerrain = hasValidTerrainSkyline();
+    const terrSig = hasTerrain
+      ? `${Math.round(Number(curObsTerrainProfile.obs_elev_m) || 0)}:${Number(curObsTerrainProfile.max_alt_deg || 0).toFixed(2)}:${Math.round(Number(curObsTerrainProfile.max_alt_az) || 0)}`
+      : '0';
+    const key = `${latDeg.toFixed(4)}|${isMirrored ? 1 : 0}|${facingNorthHorizon ? 1 : 0}|${hasTerrain ? 1 : 0}|${terrSig}`;
+    if (_astroHorCacheKey === key && _astroHorCache) return _astroHorCache;
+
+    const phi = latDeg * Math.PI / 180.0;
+    const sinPhi = Math.sin(phi), cosPhi = Math.cos(phi);
+    const lstRef = 135.0;
+    const refRotRad = lstToRotDeg(lstRef) * Math.PI / 180.0;
+    const cosRef = Math.cos(refRotRad), sinRef = Math.sin(refRotRad);
+
+    const azAltToFixed = (azDeg, altDeg) => {
+      const aRad = azDeg * Math.PI / 180.0;
+      const hRad = altDeg * Math.PI / 180.0;
+      const sinH = Math.sin(hRad), cosH = Math.cos(hRad);
+      const sinDec = Math.max(-1.0, Math.min(1.0, sinPhi * sinH + cosPhi * cosH * Math.cos(aRad)));
+      const decDeg = Math.asin(sinDec) * 180.0 / Math.PI;
+      const Hdeg = Math.atan2(-cosH * Math.sin(aRad), cosPhi * sinH - sinPhi * cosH * Math.cos(aRad)) * 180.0 / Math.PI;
+      const raDeg = ((lstRef - Hdeg) % 360.0 + 360.0) % 360.0;
+      const r = rOfDecUnclamped(decDeg);
+      const [hx, hy] = polarRA(raDeg, r);
+      return { x: hx * cosRef - hy * sinRef, y: hx * sinRef + hy * cosRef, r };
+    };
+
+    const stepAz = hasTerrain ? 1 : 2;
+    const activePts = [];
+    for (let az = 0; az < 360; az += stepAz) {
+      activePts.push(azAltToFixed(az, hasTerrain ? curObsTerrainProfile.alt_deg[az] : 0.0));
+    }
+    const buildLoopStr = (pts) => {
+      let s = 'M' + pts[0].x.toFixed(1) + ',' + pts[0].y.toFixed(1);
+      for (let i = 1; i < pts.length; i++) s += 'L' + pts[i].x.toFixed(1) + ',' + pts[i].y.toFixed(1);
+      return s + 'Z';
+    };
+    const activeLoopD = buildLoopStr(activePts);
+    const hSouth = hasTerrain ? sampleObsTerrainAlt(180.0) : 0.0;
+    const southPoleAbove = (-latDeg > hSouth);
+    const shadePath = new Path2D(southPoleAbove
+      ? activeLoopD
+      : ('M-1650,0A1650,1650 0 1,0 1650,0A1650,1650 0 1,0 -1650,0Z ' + activeLoopD));
+
+    let ridgePath = null, zeroPath = null;
+    if (hasTerrain) {
+      const zeroPts = [];
+      for (let az = 0; az < 360; az += 3) zeroPts.push(azAltToFixed(az, 0.0));
+      const zeroD = buildLoopStr(zeroPts);
+      zeroPath = new Path2D(zeroD);
+      ridgePath = new Path2D(zeroD + ' ' + activeLoopD);
+    }
+
+    const buildHalfStr = (azStart, azEnd) => {
+      let dStr = '', pen = false;
+      for (let az = azStart; az <= azEnd; az += stepAz) {
+        const pt = azAltToFixed(az, hasTerrain ? sampleObsTerrainAlt(az) : 0.0);
+        if (pt.r > 1060.0) { pen = false; continue; }
+        dStr += (pen ? 'L' : 'M') + pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
+        pen = true;
+      }
+      return dStr;
+    };
+    const eastD = buildHalfStr(0, 180);
+    const westD = buildHalfStr(180, 360);
+    const eastPath = eastD ? new Path2D(eastD) : null;
+    const westPath = westD ? new Path2D(westD) : null;
+
+    const eastOnRightCard = (isMirrored || facingNorthHorizon);
+    const northAtBottomCard = (!isMirrored && facingNorthHorizon);
+    const cardSpecs = [
+      [0, '北地平', 'inkSoft', 0, northAtBottomCard ? -13 : 13],
+      [90, '东升', '#d97706', eastOnRightCard ? -17 : 17, 0],
+      [180, '南地平', 'accentStrong', 0, northAtBottomCard ? 13 : -13],
+      [270, '西落', '#e11d48', eastOnRightCard ? 17 : -17, 0]
+    ];
+    const tags = [];
+    for (let i = 0; i < cardSpecs.length; i++) {
+      const [azC, baseTxt, colKey, dxL, dyL] = cardSpecs[i];
+      const hC = hasTerrain ? sampleObsTerrainAlt(azC) : 0.0;
+      const pt = azAltToFixed(azC, hC);
+      if (pt.r > 982.0) continue;
+      const hSuffix = (hasTerrain && Math.abs(hC) >= 0.35) ? ` ${hC >= 0 ? '+' : ''}${hC.toFixed(1)}°` : '';
+      tags.push({ x: pt.x, y: pt.y, dx: dxL, dy: dyL, text: baseTxt + hSuffix, colKey, isPeak: false });
+    }
+    if (hasTerrain && Number(curObsTerrainProfile.max_alt_deg) >= 1.5) {
+      const pkAz = Number(curObsTerrainProfile.max_alt_az) || 0;
+      const pkAlt = Number(curObsTerrainProfile.max_alt_deg) || 0;
+      const nearCard = [0, 90, 180, 270, 360].some(c => Math.abs(pkAz - c) < 16);
+      const ptPk = azAltToFixed(pkAz, pkAlt);
+      if (ptPk.r <= 982.0) {
+        tags.push({ x: ptPk.x, y: ptPk.y, dx: 0, dy: -13, text: nearCard ? '' : `▲山脊 +${pkAlt.toFixed(1)}°`, colKey: '#d97706', isPeak: true });
+      }
+    }
+
+    _astroHorCache = { hasTerrain, southPoleAbove, shadePath, ridgePath, zeroPath, eastPath, westPath, tags };
+    _astroHorCacheKey = key;
+    return _astroHorCache;
+  }
+
+  function evalAstroGpuStars(lstDeg, sun, nowMs, forceEval) {
+    const isOrig1628Scan = (origScanEnabled && epochYear === 1628);
+    const useDyn = dynamicStarBrightness && !isOrig1628Scan;
+    const allMagsOn = (enabledMagSet.size === ALL_MAG_KEYS.length);
+    const isFiltering = (!allMagsOn || onlyNakedEyeVisible || heliacalFilterMode !== 'all') && !isOrig1628Scan;
+
+    const dLst = Math.abs((((lstDeg - _astroGpuLastEvalLst) % 360) + 540) % 360 - 180);
+    const dDay = Math.abs(astroDay - _astroGpuLastEvalDay);
+    if (!forceEval && _astroGpuLastEvalLst >= 0 && (nowMs - _astroGpuLastEvalMs) < 55 && dLst < 0.08 && dDay < 0.03) {
+      return { useDyn, isFiltering };
+    }
+    _astroGpuLastEvalMs = nowMs;
+    _astroGpuLastEvalLst = lstDeg;
+    _astroGpuLastEvalDay = astroDay;
+
+    if (showHeliacalMarkers || heliacalFilterMode !== 'all') ensureHeliacalDayCache();
+
+    const latDeg = (curObsSite && Number.isFinite(curObsSite.lat)) ? curObsSite.lat : 34.62;
+    const phi = latDeg * Math.PI / 180.0;
+    const sinPhi = Math.sin(phi), cosPhi = Math.cos(phi);
+    const lstRad = lstDeg * Math.PI / 180.0;
+    const cosLst = Math.cos(lstRad), sinLst = Math.sin(lstRad);
+    const sunRaRad = sun.ra * Math.PI / 180.0, sunDecRad = sun.dec * Math.PI / 180.0;
+    const cosSunRa = Math.cos(sunRaRad), sinSunRa = Math.sin(sunRaRad);
+    const sinSunDec = Math.sin(sunDecRad), cosSunDec = Math.cos(sunDecRad);
+    const sinSunAlt = sinPhi * sinSunDec + cosPhi * cosSunDec * Math.cos((lstDeg - sun.ra) * Math.PI / 180.0);
+    const sunAltDeg = Math.asin(Math.max(-1.0, Math.min(1.0, sinSunAlt))) * 180.0 / Math.PI;
+    _lastSunAltDeg = sunAltDeg;
+    const mZen = zenithLimitingMag(sunAltDeg);
+
+    for (let b = 0; b < 6; b++) _astroGpuBuckets[b].length = 0;
+    _astroGpuHelRiseList.length = 0;
+    _astroGpuHelSetList.length = 0;
+    const shownSet = isFiltering ? new Set() : null;
+    const checkTerrain = hasValidTerrainSkyline();
+    let shownCnt = 0, eyeCnt = 0;
+
+    if (!useDyn && !isFiltering && !showHeliacalMarkers) {
+      // Zero-trig O(N) fast bucket fill when in constant-brightness unfiltered mode
+      const b5 = _astroGpuBuckets[5];
+      for (let idx = 0; idx < epochStars.length; idx++) {
+        const st = epochStars[idx];
+        if (!st.visible) continue;
+        st.shownNow = true;
+        b5.push(st);
+        shownCnt++;
+      }
+      activeShownStarCount = shownCnt;
+      _astroGpuShownGroups = null;
+      return { useDyn, isFiltering };
+    }
+
+    for (let idx = 0; idx < epochStars.length; idx++) {
+      const st = epochStars[idx];
+      if (!st.visible) { st.shownNow = false; continue; }
+      const ev = evalStarTwilightMarginFast(st, cosLst, sinLst, sinPhi, cosPhi, sinSunDec, cosSunDec, cosSunRa, sinSunRa, sunAltDeg, mZen, checkTerrain);
+      st.altNow = ev.altDeg;
+      st.marginNow = ev.margin;
+      const eyeVis = (ev.aboveHor && ev.margin > 0.0);
+      st.eyeVisNow = eyeVis;
+      if (eyeVis) eyeCnt++;
+
+      if (!isOrig1628Scan) {
+        if (!enabledMagSet.has(st.mKey)) { st.shownNow = false; continue; }
+        if (heliacalFilterMode === 'rise' && st.heliacal !== 'rise') { st.shownNow = false; continue; }
+        if (heliacalFilterMode === 'set' && st.heliacal !== 'set') { st.shownNow = false; continue; }
+        if (heliacalFilterMode === 'both' && !st.heliacal) { st.shownNow = false; continue; }
+        if (onlyNakedEyeVisible && !eyeVis) { st.shownNow = false; continue; }
+      }
+      st.shownNow = true;
+      shownCnt++;
+      if (shownSet) {
+        const gk = starGroupKeys[idx];
+        if (gk) shownSet.add(gk);
+      }
+
+      let bIdx = 5;
+      if (useDyn) {
+        if (!ev.aboveHor) bIdx = 0;
+        else if (ev.margin <= 0.0) bIdx = ev.margin > -0.85 ? 1 : 0;
+        else {
+          let br = 0.34 + 0.66 * (1.0 - Math.exp(-ev.margin * 0.72));
+          if (st.heliacal && sunAltDeg >= -14.5 && sunAltDeg <= -2.0) br = Math.min(1.0, br + 0.18);
+          bIdx = br >= 0.88 ? 5 : (br >= 0.72 ? 4 : (br >= 0.54 ? 3 : (br >= 0.36 ? 2 : 1)));
+        }
+      }
+      _astroGpuBuckets[bIdx].push(st);
+      if (st.heliacal && showHeliacalMarkers) {
+        if (st.heliacal === 'rise') _astroGpuHelRiseList.push(st);
+        else if (st.heliacal === 'set') _astroGpuHelSetList.push(st);
+      }
+    }
+    activeShownStarCount = shownCnt;
+    activeEyeVisCount = eyeCnt;
+    _astroGpuShownGroups = shownSet;
+    return { useDyn, isFiltering };
+  }
+
+  function renderAstroDynCanvas(lstDeg, sun, nowMs, forceEval) {
+    if (!astroDynCtx || !astroDynCanvas) return;
+    const ctx = astroDynCtx;
+    const dpr = astroDynDpr;
+    const scaleU = zoom * svgPxPerUnit;
+    const cxScreen = stageCX + panX * svgPxPerUnit;
+    const cyScreen = stageCY + panY * svgPxPerUnit;
+    const st = getAstroThemeStyle();
+    const rotRad = rotDeg * Math.PI / 180.0;
+    const cosR = Math.cos(rotRad), sinR = Math.sin(rotRad);
+    const latDeg = (curObsSite && Number.isFinite(curObsSite.lat)) ? curObsSite.lat : 34.62;
+
+    const { isFiltering } = evalAstroGpuStars(lstDeg, sun, nowMs, forceEval);
+    const wantHorizon = showHorizonLine || (showCompassSun && showHeliacalMarkers);
+    const hor = wantHorizon ? ensureAstroHorizonCache(latDeg) : null;
+    const starsEl = document.getElementById('layer-stars');
+    const showStars = !(starsEl && starsEl.style.display === 'none');
+    const labelsEl = document.getElementById('layer-labels');
+    const showLabels = !(labelsEl && labelsEl.style.display === 'none');
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, astroDynCanvas.width, astroDynCanvas.height);
+
+    ctx.save();
+    ctx.setTransform(scaleU * dpr, 0, 0, scaleU * dpr, cxScreen * dpr, cyScreen * dpr);
+    // Clip cleanly to R_sky = 1000 matching #sky-clip
+    ctx.beginPath();
+    ctx.arc(0, 0, 1000, 0, Math.PI * 2);
+    ctx.clip();
+
+    const compDelta = getFixedCompassDeltaRot();
+    const hasCompDelta = Math.abs(compDelta) > 0.05;
+
+    // 1. Stationary below-horizon Earth shadow veil & terrain ridge band
+    if (hor && showHorizonLine) {
+      ctx.save();
+      if (hasCompDelta) ctx.rotate(compDelta * Math.PI / 180.0);
+      if (showHorizonShade && hor.shadePath) {
+        ctx.fillStyle = st.horShade;
+        ctx.fill(hor.shadePath, hor.southPoleAbove ? 'nonzero' : 'evenodd');
+      }
+      if (hor.hasTerrain && hor.ridgePath && hor.zeroPath) {
+        ctx.fillStyle = st.horRidge;
+        ctx.fill(hor.ridgePath, 'evenodd');
+        ctx.save();
+        ctx.strokeStyle = st.inkFaint;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 0.95;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke(hor.zeroPath);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 2. Dynamic brightness stars (pre-rendered sprites, rotated on GPU via single Canvas2D transform!)
+    if (showStars) {
+      const sprites = ensureAstroStarSprites();
+      ctx.save();
+      ctx.rotate(rotRad);
+      for (let b = 0; b < 6; b++) {
+        const arr = _astroGpuBuckets[b];
+        if (!arr.length) continue;
+        ctx.globalAlpha = STAR_BUCKET_ALPHAS[b];
+        for (let i = 0; i < arr.length; i++) {
+          const star = arr[i];
+          const sp = sprites[star.mKey] || sprites['5'];
+          ctx.drawImage(sp.canvas, star.cx - sp.halfUnits, star.cy - sp.halfUnits, sp.sizeUnits, sp.sizeUnits);
+        }
+      }
+      if (showHeliacalMarkers && (_astroGpuHelRiseList.length || _astroGpuHelSetList.length)) {
+        ctx.globalAlpha = 0.90;
+        ctx.lineWidth = 1.6;
+        if (_astroGpuHelRiseList.length) {
+          ctx.strokeStyle = st.helRiseCol;
+          ctx.beginPath();
+          for (let i = 0; i < _astroGpuHelRiseList.length; i++) {
+            const s = _astroGpuHelRiseList[i];
+            const sp = STAR_SPEC[s.mKey] || STAR_SPEC['3'];
+            const rr = (sp.rOut || sp.r || 6.0) + 4.2;
+            ctx.moveTo(s.cx + rr, s.cy);
+            ctx.arc(s.cx, s.cy, rr, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+        }
+        if (_astroGpuHelSetList.length) {
+          ctx.strokeStyle = st.helSetCol;
+          ctx.beginPath();
+          for (let i = 0; i < _astroGpuHelSetList.length; i++) {
+            const s = _astroGpuHelSetList[i];
+            const sp = STAR_SPEC[s.mKey] || STAR_SPEC['3'];
+            const rr = (sp.rOut || sp.r || 6.0) + 4.2;
+            ctx.moveTo(s.cx + rr, s.cy);
+            ctx.arc(s.cx, s.cy, rr, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 3. 100% Upright Simplified Chinese Asterism Labels (pre-rendered sprite atlas, <0.5 ms/frame!)
+    if (showLabels && epochLabelList.length) {
+      const textAlpha = (currentTheme === 'night' && typeof nightTextOpacityPct === 'number')
+        ? (nightTextOpacityPct / 100.0)
+        : 1.0;
+      if (textAlpha > 0.005) {
+        const atlas = ensureAstroLabelAtlas();
+        const items = atlas.items;
+        const aCanvas = atlas.canvas;
+        const keepTianhan = (heliacalFilterMode === 'all' && enabledMagSet.size === ALL_MAG_KEYS.length);
+        ctx.save();
+        ctx.globalAlpha = textAlpha;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (isFiltering && _astroGpuShownGroups && !_astroGpuShownGroups.has(it.groupKey) && !(keepTianhan && it.t === '天汉')) {
+            continue;
+          }
+          const rx = it.lx * cosR - it.ly * sinR;
+          const ry = it.lx * sinR + it.ly * cosR;
+          if (Math.abs(it.rot) < 0.05) {
+            ctx.drawImage(aCanvas, it.sx, it.sy, it.sw, it.sh, rx - it.halfW, ry - it.halfH, it.wUnits, it.hUnits);
+          } else {
+            ctx.save();
+            ctx.translate(rx, ry);
+            ctx.rotate(it.rotRad);
+            ctx.drawImage(aCanvas, it.sx, it.sy, it.sw, it.sh, -it.halfW, -it.halfH, it.wUnits, it.hUnits);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // 4. Stationary East/West Horizon Arcs & Upright Cardinal Tags
+    if (hor) {
+      ctx.save();
+      if (hasCompDelta) ctx.rotate(compDelta * Math.PI / 180.0);
+      const sw = showHorizonLine ? (hor.hasTerrain ? 2.1 : 1.75) : 1.25;
+      ctx.lineWidth = sw;
+      ctx.lineJoin = 'round';
+      if (hor.eastPath) {
+        ctx.strokeStyle = '#d97706';
+        ctx.globalAlpha = showHorizonLine ? 0.90 : 0.52;
+        ctx.setLineDash((!hor.hasTerrain || !showHorizonLine) ? [7, 4] : []);
+        ctx.stroke(hor.eastPath);
+      }
+      if (hor.westPath) {
+        ctx.strokeStyle = '#e11d48';
+        ctx.globalAlpha = showHorizonLine ? 0.86 : 0.46;
+        ctx.setLineDash((!hor.hasTerrain || !showHorizonLine) ? [5, 3.5] : []);
+        ctx.stroke(hor.westPath);
+      }
+      ctx.setLineDash([]);
+      if (showHorizonLine && hor.tags.length) {
+        ctx.font = `700 11.4px ${st.fontSerif}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        const dRad = hasCompDelta ? -compDelta * Math.PI / 180.0 : 0;
+        for (let i = 0; i < hor.tags.length; i++) {
+          const tg = hor.tags[i];
+          const col = tg.colKey === 'inkSoft' ? st.inkSoft : (tg.colKey === 'accentStrong' ? st.accentStrong : tg.colKey);
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.isPeak ? 3.8 : 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = tg.isPeak ? '#d97706' : st.paper;
+          ctx.fill();
+          ctx.lineWidth = tg.isPeak ? 1.3 : 1.6;
+          ctx.strokeStyle = tg.isPeak ? st.paper : col;
+          ctx.stroke();
+          if (tg.text) {
+            ctx.save();
+            ctx.translate(tg.x, tg.y);
+            if (hasCompDelta) ctx.rotate(dRad);
+            ctx.globalAlpha = 1.0;
+            ctx.lineWidth = 3.0;
+            ctx.strokeStyle = st.horTagStroke;
+            ctx.strokeText(tg.text, tg.dx, tg.dy);
+            ctx.fillStyle = col;
+            ctx.fillText(tg.text, tg.dx, tg.dy);
+            ctx.restore();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // 5. Live Ecliptic Sun Glyph (☉ 太阳)
+    if (showCompassSun) {
+      const rSun = rOfDec(sun.dec);
+      const [ux, uy] = polarRA(sun.ra, rSun);
+      const sx = ux * cosR - uy * sinR;
+      const sy = ux * sinR + uy * cosR;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = st.sunHalo;
+      ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = st.sunFill;
+      ctx.strokeStyle = st.sunStroke;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = st.sunStroke;
+      ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        ctx.moveTo(12.5 * Math.cos(a), 12.5 * Math.sin(a));
+        ctx.lineTo(17.5 * Math.cos(a), 17.5 * Math.sin(a));
+      }
+      ctx.stroke();
+      ctx.font = `700 13px ${st.fontSerif}`;
+      ctx.fillStyle = st.sunText;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('太阳', 0, -24);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function renderAstroDynCanvasNow() {
+    if (!astroGpuActive) return;
+    const lst = getLST(astroDay, astroHour);
+    const sun = getSunRaDec(getEffectiveSolarDay(astroDay, astroHour));
+    renderAstroDynCanvas(lst, sun, performance.now(), false);
+  }
+
+  function buildAstroPlayPlateSvgString() {
+    const isTrans = isTransparentTheme(currentTheme);
+    const wrap = document.createElementNS(SVG_NS, 'svg');
+    wrap.setAttribute('xmlns', SVG_NS);
+    wrap.setAttribute('width', String(ASTRO_PLATE_SIZE));
+    wrap.setAttribute('height', String(ASTRO_PLATE_SIZE));
+    wrap.setAttribute('viewBox', `${-DISC_TEX_HALF} ${-DISC_TEX_HALF} ${DISC_TEX_HALF * 2} ${DISC_TEX_HALF * 2}`);
+
+    const defsClone = svg.querySelector('defs').cloneNode(true);
+    wrap.appendChild(defsClone);
+    const discClone = discRot.cloneNode(true);
+    discClone.setAttribute('transform', '');
+    // Strip purely dynamic layers (stars, upright labels, horizon, Sun, highlights, orig scan) — keep full-blur custom lines!
+    ['#layer-highlight', '#layer-orig-scan', '#layer-heliacal', '#layer-sun-ecliptic',
+     '#layer-stars', '#layer-labels', '#layer-custom-preview'].forEach(sel => {
+      const n = discClone.querySelector(sel);
+      if (n) n.remove();
+    });
+    if (isTrans) {
+      const b1 = discClone.querySelector('#paper-base-layer');
+      if (b1) b1.remove();
+    }
+    wrap.appendChild(discClone);
+    return resolveAllSvgCssVars(wrap, isTrans, { ignoreOrigScan: true });
+  }
+
+  function activateAstroGpuLayer() {
+    if (!astroPlaying || origScanEnabled || customDrawMode || !_astroPlateReady || !astroPlateCanvas || !astroDynCanvas) return;
+    if (_astroGpuExitRaf) { cancelAnimationFrame(_astroGpuExitRaf); _astroGpuExitRaf = null; }
+    astroGpuActive = true;
+    document.body.classList.add('astro-gpu-active');
+    resizeAstroDynCanvas();
+    refreshCompassColors();
+    _astroGpuLastEvalLst = -999;
+    astroPlateCanvas.style.display = 'block';
+    astroPlateCanvas.style.opacity = '1';
+    astroPlateCanvas.setAttribute('data-astro-gpu', '1');
+    astroDynCanvas.style.display = 'block';
+    astroDynCanvas.style.opacity = '1';
+    syncProxyTransform();
+    renderAstroDynCanvasNow();
+    if (navCompassSvg) navCompassSvg.style.opacity = showCompassSun ? '1' : '0';
+    svg.style.visibility = 'hidden';
+  }
+
+  function bakeAstroPlayPlate() {
+    if (!astroPlateCanvas || !astroPlateCtx || origScanEnabled || customDrawMode) return;
+    const key = getAstroPlateKey();
+    if (_astroPlateReady && _astroPlateBakedKey === key) {
+      if (astroPlaying) activateAstroGpuLayer();
+      return;
+    }
+    const gen = ++_astroPlateGen;
+    _astroPlateBaking = true;
+    const str = buildAstroPlayPlateSvgString();
+    const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (gen !== _astroPlateGen) return;
+      astroPlateCtx.clearRect(0, 0, ASTRO_PLATE_SIZE, ASTRO_PLATE_SIZE);
+      astroPlateCtx.drawImage(img, 0, 0, ASTRO_PLATE_SIZE, ASTRO_PLATE_SIZE);
+      _astroPlateReady = true;
+      _astroPlateBakedKey = key;
+      _astroPlateBaking = false;
+      if (astroPlaying && !origScanEnabled && !customDrawMode) {
+        activateAstroGpuLayer();
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      if (gen === _astroPlateGen) _astroPlateBaking = false;
+    };
+    img.src = url;
+  }
+
+  function exitAstroGpuPlay() {
+    ++_astroPlateGen;
+    _astroPlateBaking = false;
+    if (!astroGpuActive) return;
+    astroGpuActive = false;
+    document.body.classList.remove('astro-gpu-active');
+    svg.style.visibility = '';
+    svg.style.opacity = '1';
+    if (astroPlateCanvas) astroPlateCanvas.removeAttribute('data-astro-gpu');
+    if (_astroGpuExitRaf) cancelAnimationFrame(_astroGpuExitRaf);
+    _astroGpuExitRaf = requestAnimationFrame(() => {
+      _astroGpuExitRaf = null;
+      if (astroGpuActive) return;
+      if (astroPlateCanvas) { astroPlateCanvas.style.opacity = '0'; astroPlateCanvas.style.display = 'none'; }
+      if (astroDynCanvas) { astroDynCanvas.style.opacity = '0'; astroDynCanvas.style.display = 'none'; }
+      if (navCompassSvg && !fastNavActive) navCompassSvg.style.opacity = '0';
+    });
+  }
+
+  function onAstroVisualStateChanged() {
+    _astroThemeStyleKey = '';
+    _astroGpuLastEvalLst = -999;
+    if (!astroPlaying) {
+      _astroPlateReady = false;
+      _astroPlateBakedKey = '';
+      return;
+    }
+    if (origScanEnabled || customDrawMode) {
+      exitAstroGpuPlay();
+      return;
+    }
+    refreshCompassColors();
+    if (getAstroPlateKey() !== _astroPlateBakedKey) {
+      bakeAstroPlayPlate();
+    } else if (astroGpuActive) {
+      renderAstroDynCanvasNow();
+    }
+  }
 
   function refreshCompassColors() {
     // Sync stationary compass clone inside #nav-compass-svg whenever theme/compass changes
@@ -9987,7 +11030,8 @@
 
   function scheduleDiscBake(delayMs) {
     ++discBakeGen;
-    if (fastNavActive) {
+    onAstroVisualStateChanged();
+    if (fastNavActive || astroPlaying) {
       discBakePendingAfterNav = true;
       return;
     }
@@ -10049,30 +11093,61 @@
 
   // Keep all in-disc labels (339+ ancient asterism names, legend box, declination ruler, custom angles, horizon tags, sun, zodiac, four-symbols) strictly upright on screen!
   // When 1634 original woodblock scan is overlaid at 1628, ONLY woodblock-engraved layers (data-orig-lock="1") stay locked 1:1 with the scan, while modern analytical overlays remain upright.
+  function buildUprightTextCache() {
+    if (!discRot) { _uprightTextCache = []; return _uprightTextCache; }
+    const nodes = discRot.querySelectorAll('.upright-disc-text');
+    const arr = new Array(nodes.length);
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      let layerEl = null;
+      let p = n.parentNode;
+      while (p && p !== discRot) {
+        if (p.id && p.id.startsWith('layer-')) { layerEl = p; break; }
+        p = p.parentNode;
+      }
+      arr[i] = {
+        el: n,
+        ux: n.getAttribute('data-ux'),
+        uy: n.getAttribute('data-uy'),
+        base: parseFloat(n.getAttribute('data-baserot')) || 0,
+        origLock: n.getAttribute('data-orig-lock') === '1',
+        useTranslate: n.getAttribute('data-translate') === '1',
+        layerEl
+      };
+    }
+    _uprightTextCache = arr;
+    return arr;
+  }
+
   function syncUprightDiscText(force) {
     if (!discRot) return;
     const effRot = ((rotDeg % 360) + 360) % 360;
     const lockWoodblock = (origScanEnabled && epochYear === 1628);
+    const nowMs = performance.now();
     if (!force && Number.isFinite(_lastUprightRotDeg)) {
       const diff = Math.abs((((effRot - _lastUprightRotDeg) % 360) + 540) % 360 - 180);
-      if (diff < (astroPlaying ? 0.6 : 0.05)) return;
+      if (astroPlaying) {
+        if (diff < 0.8 || (diff < 2.2 && (nowMs - _lastUprightMs) < 95)) return;
+      } else {
+        if (diff < 0.05) return;
+      }
     }
     _lastUprightRotDeg = effRot;
+    _lastUprightMs = nowMs;
     const counterAll = (effRot < 0.05 || effRot > 359.95) ? 0.0 : -effRot;
-    const nodes = discRot.querySelectorAll('.upright-disc-text');
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i];
-      const ux = n.getAttribute('data-ux');
-      const uy = n.getAttribute('data-uy');
-      const base = parseFloat(n.getAttribute('data-baserot')) || 0;
-      const nodeCounter = (lockWoodblock && n.getAttribute('data-orig-lock') === '1') ? 0.0 : counterAll;
-      const tot = base + nodeCounter;
-      if (n.getAttribute('data-translate') === '1') {
+    const list = (force || !_uprightTextCache) ? buildUprightTextCache() : _uprightTextCache;
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      if (!force && item.layerEl && item.layerEl.style.display === 'none') continue;
+      const n = item.el;
+      const nodeCounter = (lockWoodblock && item.origLock) ? 0.0 : counterAll;
+      const tot = item.base + nodeCounter;
+      if (item.useTranslate) {
         n.setAttribute('transform', Math.abs(tot) > 0.05
-          ? `translate(${ux},${uy}) rotate(${tot.toFixed(2)})`
-          : `translate(${ux},${uy})`);
+          ? `translate(${item.ux},${item.uy}) rotate(${tot.toFixed(2)})`
+          : `translate(${item.ux},${item.uy})`);
       } else if (Math.abs(tot) > 0.05) {
-        n.setAttribute('transform', `rotate(${tot.toFixed(2)} ${ux} ${uy})`);
+        n.setAttribute('transform', `rotate(${tot.toFixed(2)} ${item.ux} ${item.uy})`);
       } else {
         n.removeAttribute('transform');
       }
@@ -10111,6 +11186,9 @@
 
   function syncManualRotationVisuals() {
     syncUprightDiscText(true);
+    if (showHorizonLine || (showCompassSun && showHeliacalMarkers)) {
+      syncHorizonRigidTransform(getLST(astroDay, astroHour));
+    }
     syncFixedCompassUpright(getFixedCompassDeltaRot());
     refreshCompassColors();
     syncProxyTransform();
@@ -10122,7 +11200,12 @@
     const tx = (panX * s).toFixed(2);
     const ty = (panY * s).toFixed(2);
     const zs = (zoom * s).toFixed(6);
-    discTexCanvas.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${zs}) rotate(${rotDeg.toFixed(2)}deg)`;
+    const discTf = `translate3d(${tx}px,${ty}px,0) scale(${zs}) rotate(${rotDeg.toFixed(2)}deg)`;
+    if (astroGpuActive && astroPlateCanvas) {
+      astroPlateCanvas.style.transform = discTf;
+    } else {
+      discTexCanvas.style.transform = discTf;
+    }
     if (navCompassSvg) {
       const cRot = getFixedCompassDeltaRot();
       navCompassSvg.style.transform = Math.abs(cRot) > 0.05
@@ -10166,6 +11249,12 @@
   function commitViewportTransform() {
     if (wheelCommitTimer) { clearTimeout(wheelCommitTimer); wheelCommitTimer = null; }
     if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; }
+    if (astroGpuActive) {
+      syncProxyTransform();
+      renderAstroDynCanvasNow();
+      updateHudReadouts();
+      return;
+    }
     const vpAttr = `translate(${panX.toFixed(2)},${panY.toFixed(2)}) scale(${zoom.toFixed(4)})`;
     if (vpAttr !== lastVpAttr) {
       lastVpAttr = vpAttr;
@@ -10205,6 +11294,12 @@
   }
 
   function scheduleFastNav(commitDelayMs) {
+    if (astroGpuActive) {
+      syncProxyTransform();
+      renderAstroDynCanvasNow();
+      updateHudReadouts();
+      return;
+    }
     const navState = enterFastNav();
     if (navState) {
       if (navState === 'active' && !navRaf) navRaf = requestAnimationFrame(drawNavFrame);
@@ -10265,7 +11360,7 @@
     const baseZ = zoomAnimRaf ? zoomAnimTarget : zoom;
     const targetZ = Math.max(0.45, Math.min(14.0, baseZ * factor));
     if (Math.abs(targetZ - zoom) < 1e-5) return;
-    if (!discTexReady || origScanEnabled) {
+    if ((!discTexReady && !astroGpuActive) || origScanEnabled) {
       zoomAt(targetZ / zoom, clientX, clientY, true);
       return;
     }
@@ -10276,7 +11371,7 @@
     const t0 = performance.now();
     const dur = 155;
     cancelZoomAnim();
-    enterFastNav();
+    if (!astroGpuActive) enterFastNav();
     const step = (now) => {
       const u = Math.min(1.0, (now - t0) / dur);
       const ease = 1.0 - Math.pow(1.0 - u, 3);
@@ -10286,6 +11381,7 @@
       panY = p.y - (p.y - panY) * (nextZ / zoom);
       zoom = nextZ;
       syncProxyTransform();
+      if (astroGpuActive) renderAstroDynCanvasNow();
       updateHudReadouts();
       if (u < 1.0) {
         zoomAnimRaf = requestAnimationFrame(step);
@@ -10382,7 +11478,7 @@
 
   function flushHoverReadout() {
     hoverRaf = null;
-    if (dragging || fastNavActive) return;
+    if (dragging || fastNavActive || astroGpuActive) return;
 
     if (customDrawMode) {
       const d = clientToDisc(lastHoverX, lastHoverY);
@@ -10920,41 +12016,68 @@
     }
   }
 
+  let _sunGlyphRoot = null;
+  let _sunGlyphLbl = null;
+
   function renderSunOnEcliptic() {
     const g = document.getElementById('layer-sun-ecliptic');
-    g.innerHTML = '';
-    if (!showCompassSun) return;
+    if (!g) return;
+    if (!showCompassSun) {
+      if (g.childNodes.length) {
+        g.innerHTML = '';
+        _uprightTextCache = null;
+      }
+      _sunGlyphRoot = null;
+      _sunGlyphLbl = null;
+      return;
+    }
 
     const { ra, dec } = getSunRaDec(getEffectiveSolarDay(astroDay, astroHour));
     const r = rOfDec(dec);
     const [sxPos, syPos] = polarRA(ra, r);
-    const grp = el('g', { transform: `translate(${sxPos.toFixed(1)},${syPos.toFixed(1)})` }, g);
+    const trStr = `translate(${sxPos.toFixed(1)},${syPos.toFixed(1)})`;
 
-    // Theme-harmonized astronomical ☉ glyph (classic gold on Traditional/Modern/Night, crisp carbon ink on Paper!)
-    el('circle', { cx: 0, cy: 0, r: 19, fill: 'var(--sun-halo)', opacity: 0.22 }, grp);
-    el('circle', { cx: 0, cy: 0, r: 11, fill: 'var(--sun-fill)', stroke: 'var(--sun-stroke)', 'stroke-width': 2.0 }, grp);
-    el('circle', { cx: 0, cy: 0, r: 3.2, fill: 'var(--sun-stroke)' }, grp);
-    // 8 delicate sun rays
-    for (let i = 0; i < 8; i++) {
-      const a = i * Math.PI / 4;
-      el('line', {
-        x1: (12.5 * Math.cos(a)).toFixed(1), y1: (12.5 * Math.sin(a)).toFixed(1),
-        x2: (17.5 * Math.cos(a)).toFixed(1), y2: (17.5 * Math.sin(a)).toFixed(1),
-        stroke: 'var(--sun-stroke)', 'stroke-width': 1.5, 'stroke-linecap': 'round'
-      }, grp);
+    if (!_sunGlyphRoot || _sunGlyphRoot.parentNode !== g) {
+      g.innerHTML = '';
+      const grp = el('g', { id: 'sun-glyph-root', transform: trStr }, g);
+      // Theme-harmonized astronomical ☉ glyph (classic gold on Traditional/Modern/Night, crisp carbon ink on Paper!)
+      el('circle', { cx: 0, cy: 0, r: 19, fill: 'var(--sun-halo)', opacity: 0.22 }, grp);
+      el('circle', { cx: 0, cy: 0, r: 11, fill: 'var(--sun-fill)', stroke: 'var(--sun-stroke)', 'stroke-width': 2.0 }, grp);
+      el('circle', { cx: 0, cy: 0, r: 3.2, fill: 'var(--sun-stroke)' }, grp);
+      // 8 delicate sun rays
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        el('line', {
+          x1: (12.5 * Math.cos(a)).toFixed(1), y1: (12.5 * Math.sin(a)).toFixed(1),
+          x2: (17.5 * Math.cos(a)).toFixed(1), y2: (17.5 * Math.sin(a)).toFixed(1),
+          stroke: 'var(--sun-stroke)', 'stroke-width': 1.5, 'stroke-linecap': 'round'
+        }, grp);
+      }
+      const effRotSun = ((rotDeg % 360) + 360) % 360;
+      const sunCounter = (effRotSun < 0.05 || effRotSun > 359.95) ? 0.0 : -effRotSun;
+      const sunLblAttrs = {
+        id: 'sun-glyph-label',
+        x: 0, y: -24,
+        class: 'upright-disc-text',
+        'data-ux': '0', 'data-uy': '0', 'data-baserot': '0',
+        'font-family': 'var(--font-serif)', 'font-size': '13px', 'font-weight': '700',
+        fill: 'var(--sun-text)', 'text-anchor': 'middle', 'dominant-baseline': 'central'
+      };
+      if (Math.abs(sunCounter) > 0.05) sunLblAttrs.transform = `rotate(${sunCounter.toFixed(2)} 0 0)`;
+      const lbl = el('text', sunLblAttrs, grp);
+      lbl.textContent = '太阳';
+      _sunGlyphRoot = grp;
+      _sunGlyphLbl = lbl;
+      _uprightTextCache = null;
+    } else {
+      _sunGlyphRoot.setAttribute('transform', trStr);
+      if (_sunGlyphLbl && !astroPlaying) {
+        const effRotSun = ((rotDeg % 360) + 360) % 360;
+        const sunCounter = (effRotSun < 0.05 || effRotSun > 359.95) ? 0.0 : -effRotSun;
+        if (Math.abs(sunCounter) > 0.05) _sunGlyphLbl.setAttribute('transform', `rotate(${sunCounter.toFixed(2)} 0 0)`);
+        else _sunGlyphLbl.removeAttribute('transform');
+      }
     }
-    const effRotSun = ((rotDeg % 360) + 360) % 360;
-    const sunCounter = (effRotSun < 0.05 || effRotSun > 359.95) ? 0.0 : -effRotSun;
-    const sunLblAttrs = {
-      x: 0, y: -24,
-      class: 'upright-disc-text',
-      'data-ux': '0', 'data-uy': '0', 'data-baserot': '0',
-      'font-family': 'var(--font-serif)', 'font-size': '13px', 'font-weight': '700',
-      fill: 'var(--sun-text)', 'text-anchor': 'middle', 'dominant-baseline': 'central'
-    };
-    if (Math.abs(sunCounter) > 0.05) sunLblAttrs.transform = `rotate(${sunCounter.toFixed(2)} 0 0)`;
-    const lbl = el('text', sunLblAttrs, grp);
-    lbl.textContent = '太阳';
   }
 
   let lastRenderedSunRa = -999;
@@ -10962,52 +12085,73 @@
 
   function syncAstroState(updateDisc) {
     const lst = getLST(astroDay, astroHour);
-    const { ra: sunRa } = getSunRaDec(getEffectiveSolarDay(astroDay, astroHour));
-    if (
-      lastRenderedSunShow !== showCompassSun ||
-      Math.abs(((sunRa - lastRenderedSunRa + 180) % 360) - 180) >= 0.04 ||
-      !astroPlaying
-    ) {
-      lastRenderedSunRa = sunRa;
-      lastRenderedSunShow = showCompassSun;
-      renderSunOnEcliptic();
-    }
-    if (updateDisc) {
-      rotDeg = lstToRotDeg(lst);
-      // Keep crisp interactive vector #chart-svg alive during astronomical rotation so hover/click & pulse highlights work at any zoom!
-      if (fastNavActive) {
-        if (!navRaf) navRaf = requestAnimationFrame(drawNavFrame);
-      } else {
-        const rotAttr = `rotate(${rotDeg.toFixed(2)})`;
-        if (rotAttr !== lastRotAttr) {
-          lastRotAttr = rotAttr;
-          discRot.setAttribute('transform', rotAttr);
-        }
-        syncUprightDiscText(false);
+    const sun = getSunRaDec(getEffectiveSolarDay(astroDay, astroHour));
+    const sunRa = sun.ra;
+    const nowMs = performance.now();
+
+    if (astroGpuActive && astroPlaying) {
+      if (updateDisc) {
+        rotDeg = lstToRotDeg(lst);
+        syncProxyTransform();
+        if (navCompassSvg) navCompassSvg.style.opacity = showCompassSun ? '1' : '0';
         updateHudReadouts();
       }
-      if (!manualRotOverride && !shjOverlayActive) {
-        const fc = document.getElementById('layer-fixed-compass');
-        if (fc && fc.hasAttribute('transform')) {
-          syncFixedCompassUpright(0);
-          refreshCompassColors();
+      renderAstroDynCanvas(lst, sun, nowMs, false);
+      // Skip heavy HTML status/slider mutations while right dock is hidden or in fullscreen during playback
+      if (isImmersiveFullscreen || !document.body.classList.contains('right-dock-open')) return;
+      if ((nowMs - _lastAstroUiMs) < 220) return;
+    } else {
+      if (
+        lastRenderedSunShow !== showCompassSun ||
+        Math.abs(((sunRa - lastRenderedSunRa + 180) % 360) - 180) >= 0.04 ||
+        !astroPlaying
+      ) {
+        lastRenderedSunRa = sunRa;
+        lastRenderedSunShow = showCompassSun;
+        renderSunOnEcliptic();
+      }
+      if (updateDisc) {
+        rotDeg = lstToRotDeg(lst);
+        // Fallback live vector SVG path (only used during initial ~70ms plate bake or origScanEnabled/customDrawMode)
+        if (fastNavActive) {
+          if (!navRaf) navRaf = requestAnimationFrame(drawNavFrame);
+        } else {
+          const rotAttr = `rotate(${rotDeg.toFixed(2)})`;
+          if (rotAttr !== lastRotAttr) {
+            lastRotAttr = rotAttr;
+            discRot.setAttribute('transform', rotAttr);
+          }
+          if (showHorizonLine || (showCompassSun && showHeliacalMarkers)) {
+            syncHorizonRigidTransform(lst);
+          }
+          syncUprightDiscText(false);
+          updateHudReadouts();
+        }
+        if (!manualRotOverride && !shjOverlayActive) {
+          const fc = document.getElementById('layer-fixed-compass');
+          if (fc && fc.hasAttribute('transform')) {
+            syncFixedCompassUpright(0);
+            refreshCompassColors();
+          }
         }
       }
-    }
 
-    // Dirty-threshold throttling during smooth playback: skip heavy 1,379-star path rebuilds when |ΔLST| < 0.05° (~12s sidereal)
-    const dLstVis = Math.abs((((lst - _lastDynVisLst) % 360) + 540) % 360 - 180);
-    const dDayVis = Math.abs(astroDay - _lastDynVisDay);
-    if (!astroPlaying || _lastDynVisLst < 0 || dLstVis >= 0.05 || dDayVis >= 0.02) {
-      _lastDynVisLst = lst;
-      _lastDynVisDay = astroDay;
-      updateDynamicStarVisibility();
-      if (!astroPlaying) syncUprightDiscText(true);
-    }
-    if (!inRenderAll && !astroPlaying) scheduleDiscBake(60);
+      const dLstVis = Math.abs((((lst - _lastDynVisLst) % 360) + 540) % 360 - 180);
+      const dDayVis = Math.abs(astroDay - _lastDynVisDay);
+      if (!astroPlaying || _lastDynVisLst < 0 || ((nowMs - _lastDynVisMs) >= 85 && (dLstVis >= 0.08 || dDayVis >= 0.04))) {
+        _lastDynVisLst = lst;
+        _lastDynVisDay = astroDay;
+        _lastDynVisMs = nowMs;
+        updateDynamicStarVisibility();
+        if (!astroPlaying) syncUprightDiscText(true);
+      }
+      if (!inRenderAll && !astroPlaying) scheduleDiscBake(60);
 
-    const nowMs = performance.now();
-    if (astroPlaying && (nowMs - _lastAstroUiMs) < 100) return;
+      if (astroPlaying) {
+        if (isImmersiveFullscreen || !document.body.classList.contains('right-dock-open')) return;
+        if ((nowMs - _lastAstroUiMs) < 220) return;
+      }
+    }
     _lastAstroUiMs = nowMs;
 
     const dateStr = dayToMonthDay(astroDay);
@@ -11110,6 +12254,7 @@
 
   function setAstroPlaying(play) {
     astroPlaying = play;
+    document.body.classList.toggle('is-astro-playing', !!play);
     const playBtn = document.getElementById('btn-astro-play');
     const quickBtn = document.getElementById('btn-astro-quick');
     const fsPlayBtn = document.getElementById('btn-fs-play');
@@ -11130,21 +12275,30 @@
       manualRotOverride = false;
       lastFrameTs = null;
       _lastDynVisLst = -999;
+      _lastDynVisMs = 0;
       _lastAstroUiMs = 0;
+      _lastUprightMs = 0;
+      if (!origScanEnabled && !customDrawMode) {
+        bakeAstroPlayPlate();
+      }
+      syncAstroState(false);
       rafId = requestAnimationFrame(astroTick);
     } else {
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
+      exitAstroGpuPlay();
       _lastDynVisLst = -999;
+      _lastDynVisMs = 0;
       _lastAstroUiMs = 0;
+      _lastUprightMs = 0;
       renderSunOnEcliptic();
       commitViewportTransform();
+      syncAstroState(false);
       syncUprightDiscText(true);
       scheduleDiscBake(40);
     }
-    syncAstroState(false);
   }
 
   function azToCompassDirCN(az) {
@@ -12705,6 +13859,7 @@
       const layerId = chk.getAttribute('data-layer');
       const layer = document.getElementById(layerId);
       if (layer) layer.style.display = chk.checked ? '' : 'none';
+      if (chk.checked) syncUprightDiscText(true);
       if (layerId === 'layer-stars' && !chk.checked) {
         document.querySelectorAll('#layer-highlight .star-node').forEach(n => n.remove());
         if (customDrawMode) setCustomDrawMode(false);
@@ -17718,6 +18873,18 @@
     }
 
     applyTree(document.body, next);
+    if (observer) {
+      observer.disconnect();
+      if (next === 'en') {
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['title', 'placeholder', 'aria-label']
+        });
+      }
+    }
   }
 
   function injectToggleButton() {
@@ -17768,13 +18935,6 @@
           }
         }
       }
-    });
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['title', 'placeholder', 'aria-label']
     });
   }
 

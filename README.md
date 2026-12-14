@@ -10,9 +10,6 @@
 <p align="center">
   <img src="./docs/showcase-fullscreen-canglong-banner.png" alt="见界总星图 · 沉浸全屏模式与古代苍龙七宿复原" width="100%" />
 </p>
-<p align="center">
-  <sub>沉浸全屏实拍：1634《见界总星图》夜间模式 · 公元0年（前1年）东方苍龙七宿古金砂连线复原</sub>
-</p>
 
 <table>
   <tr>

@@ -10,9 +10,6 @@
 <p align="center">
   <img src="./docs/showcase-fullscreen-canglong-banner.png" alt="Jianjie Star Chart — Immersive Fullscreen Mode & Ancient Azure Dragon Reconstruction" width="100%" />
 </p>
-<p align="center">
-  <sub>Immersive Fullscreen: 1634 <i>Jianjie Zongxingtu</i> in Night Theme · Ancient Eastern Azure Dragon (Year 0 / 1 BCE) reconstruction</sub>
-</p>
 
 <table>
   <tr>

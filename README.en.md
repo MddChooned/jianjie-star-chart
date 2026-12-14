@@ -11,18 +11,10 @@
   <img src="./docs/showcase-fullscreen-canglong-banner.png" alt="Jianjie Star Chart — Immersive Fullscreen Mode & Ancient Azure Dragon Reconstruction" width="100%" />
 </p>
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="./docs/showcase-workbench-standard-en.png" alt="Jianjie Star Chart — Standard Theme (English Workbench UI)" width="100%" /><br />
-      <sub>Standard Theme · English Workbench UI (Precession, Search &amp; Horizon)</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="./docs/showcase-workbench-traditional-zh.png" alt="见界总星图 · 古典模式（简体中文工作界面）" width="100%" /><br />
-      <sub>Traditional Theme · Simplified Chinese UI (1634 Asterisms &amp; Scenes)</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="./docs/showcase-workbench-standard-en.png" alt="Jianjie Star Chart — Standard Theme (English Workbench UI)" width="49.2%" />
+  <img src="./docs/showcase-workbench-traditional-zh.png" alt="见界总星图 · 古典模式（简体中文工作界面）" width="49.2%" />
+</p>
 
 ---
 

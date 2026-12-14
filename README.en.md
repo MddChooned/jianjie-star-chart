@@ -14,9 +14,11 @@ A **zero-dependency, pure client-side interactive Chinese archaeoastronomy plani
 
 ## License & Commercial Licensing
 
-- **Open-Source License**: Released under the **GNU Affero General Public License v3.0 (GNU AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.
-- **Network Deployment Obligation**: Under Section 13 of AGPL-3.0, if you modify this program and allow users to interact with it remotely over a computer network (e.g., websites, mini-program backends, or web services), you must make the complete corresponding source code publicly available under AGPL-3.0.
-- **Commercial Licensing**: For closed-source commercial use or custom commercial licensing inquiries, please contact the author via GitHub: [@MddChooned](https://github.com/MddChooned).
+This project is released under the **GNU Affero General Public License v3.0 (GNU AGPL-3.0)** (see [LICENSE](./LICENSE) for the full text). To make the usage boundaries crystal clear:
+
+- **Free for Commercial Use When Kept Open Source (AGPL-3.0)**: Individuals, academic institutions, and commercial organizations may use, modify, redistribute, and **commercially use this project completely free of charge**, provided all **GNU AGPL-3.0** terms are satisfied.
+  - Core obligation: If you modify this project or integrate it into a product or service—**including network/web deployments such as websites, SaaS platforms, or mini-programs** (AGPL-3.0 Section 13)—you must preserve the original copyright and license notices and **publicly release the complete corresponding source code of your modified/derivative work under the same GNU AGPL-3.0 license**.
+- **Commercial License Required for Closed-Source Use**: If you wish to embed or distribute this project in a **closed-source commercial product, proprietary service, or private paid platform without disclosing your derivative source code** (waiving AGPL-3.0 copyleft obligations), please contact the author (GitHub: [@MddChooned](https://github.com/MddChooned) or via repository Issues) to obtain a separate **commercial license**.
 
 ```text
 Jianjie Star Chart (见界总星图)

@@ -1,0 +1,27 @@
+# macOS / Windows system files
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE temporary files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Local optional reference scans & design source files (keep repository lightweight & copyright-clean)
+*.af
+*.afdesign
+*.afphoto
+*.psd
+local_scans/
+scans/
+
+# Runtime / build caches
+__pycache__/
+*.pyc
+node_modules/
+.cache/

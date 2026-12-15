@@ -1,0 +1,25 @@
+{
+  "name": "见界总星图 · Jianjie Star Chart",
+  "short_name": "见界总星图",
+  "description": "1634 Ming Chongzhen Chinese Archaeoastronomy Planisphere & 28,000-Year Precession Workbench",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e7e0d6",
+  "theme_color": "#e7e0d6",
+  "icons": [
+    {
+      "src": "./docs/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./docs/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

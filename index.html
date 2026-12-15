@@ -13,7 +13,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="见界总星图">
+<meta name="theme-color" id="meta-theme-color" content="#e7e0d6">
+<link rel="apple-touch-icon" sizes="180x180" href="./docs/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="./docs/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>见界总星图 · 1:1 简体复原版（明崇祯七年·梵蒂冈藏本）</title>
 <style>
   /* =========================================================================
@@ -564,12 +572,15 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%;
+    height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
     background: var(--bg-outer);
     color: var(--ui-text);
     font-family: var(--font-ui);
     user-select: none;
     -webkit-user-select: none;
+    -webkit-text-size-adjust: 100%;
   }
   body {
     --star-ink: var(--ink);
@@ -577,13 +588,16 @@
     --sky-label-ink: var(--ink);
     --sky-label-small-ink: var(--ink);
     --sky-label-mansion-ink: var(--ink);
+    --ui-border-soft: var(--ui-border);
+    --ui-active-bg: var(--ui-btn-active-bg);
+    --ui-active-text: var(--ui-btn-active-text);
   }
 
   #stage {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     cursor: grab;
     overflow: hidden;
     background: var(--bg-outer);
@@ -3019,6 +3033,908 @@
     .hud-info .info-title { font-size: 13.5px; }
     .hud-info .info-meta { font-size: 10.8px; line-height: 1.4; }
   }
+
+  /* =========================================================================
+     ADAPTIVE MOBILE & TABLET UI SYSTEM (Zero visual impact on Desktop >1080px
+     or embedded/overlay sandbox mode; 100% theme-aware across all 7 palettes)
+     ========================================================================= */
+  .mobile-top-bar,
+  .mobile-astro-ticker,
+  .mobile-bottom-nav,
+  .compact-sheet-backdrop,
+  .compact-title-sheet-hdr,
+  .compact-sheet-handle-bar,
+  .compact-sheet-hdr-acts,
+  .fs-guide-tip-touch {
+    display: none;
+  }
+
+  @keyframes compactSheetSlideUp {
+    from { transform: translate3d(0, 28px, 0); opacity: 0.45; }
+    to { transform: translate3d(0, 0, 0); opacity: 1; }
+  }
+  @keyframes compactDrawerSlideIn {
+    from { transform: translate3d(26px, 0, 0); opacity: 0.45; }
+    to { transform: translate3d(0, 0, 0); opacity: 1; }
+  }
+
+  body.is-compact-ui {
+    --mob-top-h: 46px;
+    --mob-nav-h: 56px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.is-compact-ui.compact-mode-tablet {
+    --mob-top-h: 48px;
+    --mob-nav-h: 52px;
+  }
+  body.is-compact-ui.compact-mode-landscape {
+    --mob-top-h: 40px;
+    --mob-nav-h: 44px;
+  }
+
+  /* Disable desktop stacked/floating containers so each panel renders cleanly as a native Sheet or Side Drawer */
+  body.is-compact-ui .hud-left-stack,
+  body.is-compact-ui .hud-parallel-docks,
+  body.is-compact-ui .hud-right-stack {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    pointer-events: none !important;
+    display: block !important;
+  }
+
+  body.is-compact-ui .hud-title,
+  body.is-compact-ui .hud-dock,
+  body.is-compact-ui .hud-scenes-dock,
+  body.is-compact-ui .hud-draw-dock,
+  body.is-compact-ui .hud-layers-dock,
+  body.is-compact-ui .hud-obs-dock {
+    display: none !important;
+  }
+
+  /* Compact Top Floating Header Bar */
+  body.is-compact-ui .mobile-top-bar {
+    position: fixed;
+    top: calc(8px + var(--safe-top));
+    left: calc(10px + var(--safe-left));
+    right: calc(10px + var(--safe-right));
+    height: var(--mob-top-h);
+    z-index: 34;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 8px 0 10px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-panel);
+    box-shadow: var(--ui-shadow);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    pointer-events: auto;
+  }
+  body.is-compact-ui.compact-mode-tablet .mobile-top-bar {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 10px 0 14px;
+  }
+  body.is-compact-ui.is-navigating .mobile-top-bar,
+  body.is-compact-ui.is-astro-playing .mobile-top-bar,
+  body.is-compact-ui.is-navigating .mobile-bottom-nav,
+  body.is-compact-ui.is-astro-playing .mobile-bottom-nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.theme-night.is-compact-ui.is-navigating .mobile-top-bar,
+  body.theme-night.is-compact-ui.is-astro-playing .mobile-top-bar,
+  body.theme-night.is-compact-ui.is-navigating .mobile-bottom-nav,
+  body.theme-night.is-compact-ui.is-astro-playing .mobile-bottom-nav {
+    background: rgba(14, 18, 24, 0.94);
+  }
+
+  .mob-brand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    height: 34px;
+    padding: 0 6px 0 2px;
+    border: none;
+    border-radius: var(--ui-radius-btn);
+    background: transparent;
+    color: var(--ui-text);
+    cursor: pointer;
+    text-align: left;
+    overflow: hidden;
+  }
+  .mob-brand-btn:active { background: var(--ui-hover); }
+  .mob-brand-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[lang="en"] .mob-brand-title {
+    font-size: 13.5px;
+    letter-spacing: 0;
+  }
+  .mob-epoch-pill {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--ui-btn-active-bg);
+    color: var(--ui-btn-active-text);
+    border: 1px solid var(--ui-btn-active-border);
+    white-space: nowrap;
+    line-height: 1.35;
+  }
+  body.theme-paper .mob-epoch-pill { border-radius: 2px; }
+
+  .mob-top-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+  .mob-icon-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 7px;
+    border-radius: var(--ui-radius-btn);
+    border: 1px solid var(--ui-btn-border);
+    background: var(--ui-btn-bg);
+    color: var(--ui-text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .mob-icon-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .mob-icon-btn:active { background: var(--ui-btn-hover); }
+  .mob-icon-btn.active {
+    background: var(--ui-btn-active-bg);
+    color: var(--ui-btn-active-text);
+    border-color: var(--ui-btn-active-border);
+  }
+  body.compact-mode-landscape .mob-icon-btn {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+  body.compact-mode-landscape .mob-brand-title { font-size: 13.5px; }
+
+  /* Subtle Live Ephemeris Ticker while Playing in Compact Mode */
+  body.is-compact-ui.is-astro-playing:not(.is-immersive-fullscreen) .mobile-astro-ticker {
+    position: fixed;
+    top: calc(var(--mob-top-h) + var(--safe-top) + 14px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100vw - 24px);
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow);
+    color: var(--ui-text);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  body.theme-paper.is-compact-ui .mobile-astro-ticker { border-radius: 2px; }
+
+  /* Compact Bottom Navigation Bar (Full-Width Bar on Phone Portrait, Floating Pill Dock on Tablet & Landscape) */
+  body.is-compact-ui .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 44;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 4px calc(6px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(6px + var(--safe-left));
+    min-height: calc(var(--mob-nav-h) + var(--safe-bottom));
+    background: var(--ui-bg);
+    border-top: 1px solid var(--ui-border);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    pointer-events: auto;
+  }
+  body.theme-night.is-compact-ui .mobile-bottom-nav {
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Tablet & Phone Landscape: Sleek Centered Floating Pill Dock */
+  body.is-compact-ui.compact-mode-tablet .mobile-bottom-nav,
+  body.is-compact-ui.compact-mode-landscape .mobile-bottom-nav {
+    left: 50%;
+    right: auto;
+    bottom: calc(10px + var(--safe-bottom));
+    transform: translateX(-50%);
+    min-height: var(--mob-nav-h);
+    padding: 4px 6px;
+    gap: 4px;
+    border: 1px solid var(--ui-border);
+    border-radius: 999px;
+    box-shadow: var(--ui-shadow);
+    max-width: calc(100vw - 24px - var(--safe-left) - var(--safe-right));
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  body.is-compact-ui.compact-mode-tablet .mobile-bottom-nav::-webkit-scrollbar,
+  body.is-compact-ui.compact-mode-landscape .mobile-bottom-nav::-webkit-scrollbar {
+    display: none;
+  }
+  body.theme-paper.is-compact-ui.compact-mode-tablet .mobile-bottom-nav,
+  body.theme-paper.is-compact-ui.compact-mode-landscape .mobile-bottom-nav {
+    border-radius: 2px;
+  }
+
+  .mob-nav-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 4px;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-btn);
+    background: transparent;
+    color: var(--ui-muted);
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    position: relative;
+    transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .mob-nav-tab svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .mob-nav-tab span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    line-height: 1.15;
+  }
+  .mob-nav-tab:active { background: var(--ui-hover); }
+  .mob-nav-tab.active {
+    background: var(--ui-btn-active-bg);
+    color: var(--ui-btn-active-text);
+    border-color: var(--ui-btn-active-border);
+  }
+  .mob-nav-tab.is-hidden-tab {
+    display: none;
+  }
+  .mob-nav-tab .mob-tab-dot {
+    position: absolute;
+    top: 5px;
+    right: calc(50% - 14px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-strong);
+    display: none;
+  }
+  .mob-nav-tab.has-badge .mob-tab-dot { display: block; }
+
+  /* Tablet / Landscape Horizontal Pill Tabs */
+  body.is-compact-ui.compact-mode-tablet .mob-nav-tab,
+  body.is-compact-ui.compact-mode-landscape .mob-nav-tab {
+    flex: 0 0 auto;
+    flex-direction: row;
+    min-height: 38px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 11.5px;
+    border-radius: 999px;
+  }
+  body.theme-paper.is-compact-ui.compact-mode-tablet .mob-nav-tab,
+  body.theme-paper.is-compact-ui.compact-mode-landscape .mob-nav-tab {
+    border-radius: 2px;
+  }
+  body.is-compact-ui.compact-mode-landscape .mob-nav-tab {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  body.is-compact-ui.compact-mode-tablet .mob-nav-tab .mob-tab-dot,
+  body.is-compact-ui.compact-mode-landscape .mob-nav-tab .mob-tab-dot {
+    top: 6px;
+    right: 6px;
+  }
+
+  /* Scrim Backdrop Behind Open Compact Sheet / Drawer */
+  body.is-compact-ui.compact-sheet-open .compact-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 38;
+    background: rgba(12, 16, 24, 0.14);
+    pointer-events: auto;
+  }
+  body.theme-night.is-compact-ui.compact-sheet-open .compact-sheet-backdrop {
+    background: rgba(0, 0, 0, 0.28);
+  }
+  body.is-compact-ui.compact-mode-tablet.compact-sheet-open .compact-sheet-backdrop,
+  body.is-compact-ui.compact-mode-landscape.compact-sheet-open .compact-sheet-backdrop {
+    background: rgba(12, 16, 24, 0.08);
+  }
+
+  /* Active Compact Panel: Phone Portrait -> Native Bottom Sheet */
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: min(56dvh, calc(100dvh - var(--mob-top-h) - var(--mob-nav-h) - var(--safe-top) - var(--safe-bottom) - 18px)) !important;
+    z-index: 42 !important;
+    border-radius: 16px 16px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.20) !important;
+    animation: compactSheetSlideUp 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.theme-paper.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open {
+    border-radius: 2px 2px 0 0 !important;
+    border-left: 1px solid var(--ui-border) !important;
+    border-right: 1px solid var(--ui-border) !important;
+  }
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape).compact-sheet-tall .compact-panel-open {
+    max-height: min(83dvh, calc(100dvh - var(--mob-top-h) - var(--mob-nav-h) - var(--safe-top) - var(--safe-bottom) - 12px)) !important;
+  }
+
+  /* Active Compact Panel: Tablet & Phone Landscape -> Sleek Right Side Drawer */
+  body.is-compact-ui.compact-mode-tablet .compact-panel-open,
+  body.is-compact-ui.compact-mode-landscape .compact-panel-open {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: calc(var(--mob-top-h) + var(--safe-top) + 16px) !important;
+    right: calc(10px + var(--safe-right)) !important;
+    left: auto !important;
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 20px) !important;
+    width: min(382px, calc(100vw - 24px - var(--safe-left) - var(--safe-right))) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    z-index: 42 !important;
+    border-radius: var(--ui-radius-panel) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22) !important;
+    animation: compactDrawerSlideIn 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.is-compact-ui.compact-mode-landscape .compact-panel-open {
+    top: calc(var(--mob-top-h) + var(--safe-top) + 12px) !important;
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 16px) !important;
+    width: min(344px, 49vw) !important;
+  }
+
+  /* Inside Any Open Compact Panel: Force Body Visible, Clean Scroll & Sticky Header */
+  body.is-compact-ui .compact-panel-open .dock-body,
+  body.is-compact-ui .compact-panel-open .draw-dock-body {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 10px 14px 18px !important;
+    gap: 12px;
+  }
+  body.is-compact-ui .compact-panel-open .layers-dock-body,
+  body.is-compact-ui .compact-panel-open .obs-dock-body {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 10px 14px 18px !important;
+  }
+
+  /* #hud-title Special Layout Inside Compact Sheet/Drawer */
+  body.is-compact-ui #hud-title.compact-panel-open {
+    overflow: hidden !important;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open > :not(.compact-title-sheet-hdr) {
+    display: block !important;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open .btn-row {
+    display: flex !important;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open .title-expand-pill,
+  body.is-compact-ui #hud-title.compact-panel-open .title-hide-btn,
+  body.is-compact-ui #hud-title.compact-panel-open #btn-reset-docks {
+    display: none !important;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open .compact-title-sheet-hdr {
+    display: flex !important;
+    flex-direction: column;
+    flex: 0 0 auto;
+    border-bottom: 1px solid var(--ui-border);
+    padding: 6px 14px 8px;
+    background: var(--ui-bg);
+    touch-action: none;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open .compact-title-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 10px 14px 16px;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open h1 {
+    padding-right: 0 !important;
+    font-size: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open p {
+    padding-right: 0 !important;
+    font-size: 11.5px;
+    line-height: 1.45;
+    margin-bottom: 8px;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open .btn-row {
+    gap: 6px;
+    margin-top: 8px !important;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open .btn-row .btn {
+    flex: 1 1 calc(33.33% - 6px);
+    min-width: 82px;
+  }
+  body.is-compact-ui #hud-title.compact-panel-open .night-text-op-bar {
+    display: none !important;
+  }
+  body.theme-night.is-compact-ui #hud-title.compact-panel-open .night-text-op-bar {
+    display: flex !important;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  /* Compact Sheet Header Bar & Drag Pill on All 6 Panels */
+  body.is-compact-ui .compact-panel-open .dock-header,
+  body.is-compact-ui .compact-panel-open .draw-dock-header {
+    cursor: default;
+    padding: 10px 14px 9px;
+    min-height: 44px;
+    border-bottom: 1px solid var(--ui-border) !important;
+    font-size: 13.5px;
+    position: relative;
+    flex-wrap: wrap;
+    touch-action: none;
+  }
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open .compact-sheet-handle-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 7px 0 2px;
+    cursor: pointer;
+    flex: 0 0 auto;
+    touch-action: none;
+  }
+  .compact-sheet-handle-pill {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--ui-muted);
+    opacity: 0.36;
+  }
+  body.is-compact-ui .compact-panel-open .dock-drag-grip,
+  body.is-compact-ui .compact-panel-open #dock-arrow,
+  body.is-compact-ui .compact-panel-open #scenes-dock-arrow,
+  body.is-compact-ui .compact-panel-open #draw-dock-arrow,
+  body.is-compact-ui .compact-panel-open #layers-dock-arrow,
+  body.is-compact-ui .compact-panel-open #obs-dock-arrow {
+    display: none !important;
+  }
+  body.is-compact-ui .compact-sheet-hdr-acts {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+  .compact-sheet-hdr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+  .compact-sheet-hdr-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ui-text);
+  }
+  .compact-sheet-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--ui-radius-btn);
+    border: 1px solid var(--ui-btn-border);
+    background: var(--ui-btn-bg);
+    color: var(--ui-text);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  .compact-sheet-btn:active { background: var(--ui-btn-hover); }
+  body.is-compact-ui.compact-mode-tablet .compact-sheet-expand,
+  body.is-compact-ui.compact-mode-landscape .compact-sheet-expand {
+    display: none !important;
+  }
+
+  /* Touch Ergonomics Inside Compact Sheets/Drawers */
+  body.is-compact-ui .compact-panel-open .btn {
+    min-height: 35px;
+    padding: 7px 8px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  body.is-compact-ui .compact-panel-open .custom-chain-acts .btn,
+  body.is-compact-ui .compact-panel-open .line-group-style-btn,
+  body.is-compact-ui .compact-panel-open #btn-scenes-dock-hide,
+  body.is-compact-ui .compact-panel-open #btn-dock-header-exit {
+    min-height: 28px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  body.is-compact-ui .compact-panel-open .chk-item {
+    min-height: 30px;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+  }
+  body.is-compact-ui .compact-panel-open .chk-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 0;
+  }
+  body.is-compact-ui .compact-panel-open input[type="range"] {
+    height: 26px;
+  }
+  /* Prevent iOS Safari automatic zoom on focused text/number inputs & selects (< 16px triggers zoom!) */
+  body.is-compact-ui .compact-panel-open input[type="text"],
+  body.is-compact-ui .compact-panel-open input[type="number"],
+  body.is-compact-ui .compact-panel-open select {
+    font-size: 16px !important;
+    min-height: 36px;
+  }
+  body.is-compact-ui .compact-panel-open .search-input {
+    padding: 7px 34px 7px 11px;
+  }
+  body.is-compact-ui .compact-panel-open .search-clear {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    right: 4px;
+  }
+  body.is-compact-ui .compact-panel-open .search-item {
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+  body.is-compact-ui .compact-panel-open .quick-chip {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  body.is-compact-ui .compact-panel-open .layer-grid {
+    gap: 6px 10px;
+  }
+  body.is-compact-ui .compact-panel-open .obs-site-grid {
+    gap: 6px;
+  }
+  body.is-compact-ui .compact-panel-open .scene-tab-btn {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  body.is-compact-ui .compact-panel-open .draw-swatch,
+  body.is-compact-ui .compact-panel-open .line-style-swatch {
+    width: 22px;
+    height: 22px;
+  }
+  body.is-compact-ui .compact-panel-open .fenye-grid .btn,
+  body.is-compact-ui .compact-panel-open .zodiac-grid .btn,
+  body.is-compact-ui .compact-panel-open .mag-pill-grid .btn {
+    min-height: 34px;
+    font-size: 11.5px;
+    padding: 6px 4px;
+  }
+  body.is-compact-ui #hud-draw-dock.compact-panel-open .btn-row {
+    gap: 6px;
+  }
+  body.is-compact-ui #hud-draw-dock.compact-panel-open .btn-row .btn {
+    flex: 1 1 auto;
+    min-width: max-content;
+    padding: 6px 10px;
+  }
+  body.is-compact-ui #hud-draw-dock.compact-panel-open #btn-dock-draw-dash {
+    margin-left: 0 !important;
+  }
+
+  /* Compact Zoom Pill: Clean Corner Placement Above Bottom Nav */
+  body.is-compact-ui .hud-zoom {
+    right: calc(10px + var(--safe-right));
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 10px);
+    left: auto;
+    padding: 3px 5px;
+    gap: 2px;
+    z-index: 32;
+  }
+  body.is-compact-ui .hud-zoom button {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+  body.is-compact-ui .hud-zoom #zoom-reset {
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+  body.is-compact-ui .hud-zoom span {
+    min-width: 40px;
+    font-size: 11.5px;
+  }
+  body.is-compact-ui .hud-zoom .hud-zoom-sep,
+  body.is-compact-ui .hud-zoom #btn-fullscreen {
+    display: none !important;
+  }
+  body.is-compact-ui.compact-mode-tablet .hud-zoom,
+  body.is-compact-ui.compact-mode-landscape .hud-zoom {
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 18px);
+    right: calc(12px + var(--safe-right));
+  }
+  body.is-compact-ui.compact-sheet-open .hud-zoom {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Compact Info Card: Hidden When Idle, Appears Cleanly Above Bottom Nav When Star/Asterism Selected */
+  body.is-compact-ui .hud-info {
+    display: none !important;
+  }
+  body.is-compact-ui.compact-info-visible .hud-info {
+    display: block !important;
+    position: fixed !important;
+    left: calc(10px + var(--safe-left)) !important;
+    right: calc(10px + var(--safe-right)) !important;
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 60px) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    max-height: min(38dvh, 330px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 11px !important;
+    z-index: 33;
+    animation: compactSheetSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.is-compact-ui.compact-info-visible .hud-info .info-title {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  body.is-compact-ui.compact-info-visible .hud-info .info-meta {
+    font-size: 10.8px;
+    line-height: 1.4;
+  }
+  body.is-compact-ui.compact-info-visible .hud-info .astro-status-bar {
+    font-size: 10.5px;
+    line-height: 1.38;
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+  body.is-compact-ui.compact-info-visible .hud-info .info-header,
+  body.is-compact-ui.compact-info-visible .hud-info .info-body {
+    display: block !important;
+  }
+  body.is-compact-ui.compact-info-visible .hud-info .info-header {
+    display: flex !important;
+    align-items: center;
+  }
+  body.is-compact-ui.compact-info-visible .hud-info .info-expand-pill {
+    display: none !important;
+  }
+  body.is-compact-ui.compact-info-visible .hud-info .info-hide-btn {
+    min-height: 28px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+  }
+  body.is-compact-ui.compact-mode-tablet.compact-info-visible .hud-info {
+    left: calc(12px + var(--safe-left)) !important;
+    right: auto !important;
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 20px) !important;
+    width: min(348px, calc(100vw - 24px)) !important;
+    max-height: min(44dvh, 380px);
+  }
+  body.is-compact-ui.compact-mode-landscape.compact-info-visible .hud-info {
+    left: calc(12px + var(--safe-left)) !important;
+    right: auto !important;
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 18px) !important;
+    width: min(340px, calc(100vw - 24px)) !important;
+    max-height: calc(100dvh - var(--mob-top-h) - var(--mob-nav-h) - var(--safe-top) - var(--safe-bottom) - 34px);
+    padding: 7px 10px !important;
+  }
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape).compact-sheet-open .hud-info {
+    display: none !important;
+  }
+
+  /* Compact Manual Draw Ribbon */
+  body.is-compact-ui .draw-line-bar.visible {
+    top: auto !important;
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 58px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right)) !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 8px;
+    gap: 6px;
+    z-index: 35;
+  }
+  body.is-compact-ui .draw-line-bar #draw-bar-status {
+    display: none;
+  }
+  body.is-compact-ui .draw-line-bar.visible::-webkit-scrollbar { display: none; }
+  body.is-compact-ui .draw-line-bar .btn {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+  body.is-compact-ui .draw-line-bar #btn-draw-done {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    box-shadow: -10px 0 12px 2px var(--ui-bg), 10px 0 0 6px var(--ui-bg);
+  }
+  body.is-compact-ui .draw-line-bar .draw-swatch {
+    width: 20px;
+    height: 20px;
+  }
+  body.is-compact-ui.compact-mode-tablet .draw-line-bar.visible {
+    bottom: calc(var(--mob-nav-h) + var(--safe-bottom) + 66px) !important;
+  }
+  body.is-compact-ui.compact-mode-landscape .draw-line-bar.visible {
+    top: calc(var(--mob-top-h) + var(--safe-top) + 12px) !important;
+    bottom: auto !important;
+  }
+  body.is-compact-ui.compact-sheet-open .draw-line-bar.visible {
+    display: none !important;
+  }
+
+  /* Immersive Fullscreen Polish on Mobile & Tablet */
+  body.is-immersive-fullscreen .mobile-top-bar,
+  body.is-immersive-fullscreen .mobile-astro-ticker,
+  body.is-immersive-fullscreen .mobile-bottom-nav,
+  body.is-immersive-fullscreen .compact-sheet-backdrop,
+  body.is-immersive-fullscreen .compact-panel-open {
+    display: none !important;
+  }
+  body.is-compact-ui .fs-floating-bar {
+    bottom: calc(12px + var(--safe-bottom));
+    max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 5px 8px;
+    gap: 3px;
+  }
+  body.is-compact-ui .fs-floating-bar::-webkit-scrollbar { display: none; }
+  body.is-compact-ui .fs-floating-bar button {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+    flex: 0 0 auto;
+  }
+  body.is-compact-ui .fs-floating-bar .fs-bar-icon {
+    width: 34px;
+    font-size: 15px;
+  }
+  /* Phone Portrait Fullscreen Bar: Prioritize Play, Rotate, Reset, Guide & Exit so 100% fits cleanly on 360-430px with zero clipping */
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .fs-floating-bar {
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .fs-floating-bar #fs-status-pill,
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .fs-floating-bar #fs-bar-zoom-group,
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .fs-floating-bar #fs-rot-readout {
+    display: none !important;
+  }
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .fs-floating-bar button {
+    height: 32px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+  body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .fs-floating-bar .fs-bar-icon {
+    width: 30px;
+    font-size: 14px;
+  }
+  body.is-compact-ui .fs-guide-overlay {
+    padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  }
+  body.is-compact-ui .fs-guide-card {
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+    -webkit-overflow-scrolling: touch;
+  }
+  body.is-compact-ui .fs-guide-tip-desktop { display: none; }
+  body.is-compact-ui .fs-guide-tip-touch { display: flex; }
+  body.is-compact-ui .fs-guide-card .btn { min-height: 34px; }
+  body.is-compact-ui .fs-guide-close { width: 32px; height: 32px; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -3134,7 +4050,18 @@
 <!-- Left Column Stack: Title Badge + Standalone Colored Star-Line Module -->
 <div class="hud-left-stack" id="hud-left-stack">
   <div class="hud-title" id="hud-title">
+    <div class="compact-title-sheet-hdr" id="compact-title-sheet-hdr">
+      <div class="compact-sheet-handle-bar" data-sheet-handle="title" title="展开 / 收起面板高度"><span class="compact-sheet-handle-pill"></span></div>
+      <div class="compact-sheet-hdr-row">
+        <span class="compact-sheet-hdr-title">快捷外观与历元</span>
+        <span class="compact-sheet-hdr-acts">
+          <button type="button" class="compact-sheet-btn compact-sheet-expand" data-sheet-expand="title" aria-label="展开 / 收起面板高度" title="展开 / 收起面板高度">⤢</button>
+          <button type="button" class="compact-sheet-btn compact-sheet-close" data-sheet-close="title" aria-label="关闭面板" title="关闭面板">×</button>
+        </span>
+      </div>
+    </div>
     <button type="button" class="title-expand-pill" id="btn-hud-title-show" title="展开左上角主标题与快捷控制面板">见界总星图 ▾</button>
+    <div class="compact-title-scroll">
     <h1>见界总星图 <span class="seal" id="epoch-seal">前2727年岁差修正</span><button type="button" class="btn" id="btn-reset-docks" style="display:none;flex:0 0 auto;padding:2px 8px;font-size:11px;font-family:var(--font-ui);font-weight:600;letter-spacing:0;" title="将自由拖动的面板一键归位回默认并列排版">面板归位</button><button type="button" class="btn title-hide-btn" id="btn-hud-title-hide" title="隐藏左上角主标题与快捷控制面板">隐藏</button></h1>
     <p id="hud-subtitle">IAU 2006 严密岁差 · 北极近右枢 · <span id="vis-star-count">1,354</span> 见界星<br><span id="orient-badge">俯视分野（子上·午下·酉左·卯东）</span></p>
     <div class="btn-row" style="margin-top:6px;">
@@ -3164,6 +4091,7 @@
       <span class="night-text-op-lbl">暗夜汉字透明度</span>
       <input type="range" id="night-text-opacity-slider" class="line-style-slider" min="0" max="100" step="5" value="100">
       <span id="night-text-opacity-val" class="line-style-val">100%</span>
+    </div>
     </div>
   </div>
 
@@ -3643,6 +4571,57 @@
   <button id="btn-fullscreen" class="hud-zoom-fs" title="进入沉浸全屏观星模式（快捷键 F）">⛶ 全屏</button>
 </div>
 
+<!-- Adaptive Mobile & Tablet Chrome (hidden on Desktop >1080px and Embed/Overlay modes) -->
+<div class="compact-sheet-backdrop" id="compact-sheet-backdrop" aria-hidden="true"></div>
+
+<header class="mobile-top-bar" id="mobile-top-bar" aria-label="星盘快捷控制">
+  <button type="button" class="mob-brand-btn" id="mob-brand-btn" title="快捷外观与历元">
+    <span class="mob-brand-title">见界总星图</span>
+    <span class="mob-epoch-pill" id="mob-epoch-pill">前2727</span>
+  </button>
+  <div class="mob-top-actions">
+    <button type="button" class="mob-icon-btn" id="mob-search-btn" title="搜索星官 / 宿" aria-label="搜索星官 / 宿">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+    </button>
+    <button type="button" class="mob-icon-btn" id="mob-play-btn" title="按真实天文规律旋转星盘（东升→南中→西落）" aria-label="▶ 天文旋转">▶</button>
+    <button type="button" class="mob-icon-btn" id="mob-lang-btn" title="Switch UI to English" aria-label="Switch Language">EN</button>
+    <button type="button" class="mob-icon-btn" id="mob-fs-btn" title="进入沉浸全屏观星模式（快捷键 F）" aria-label="全屏观星">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-astro-ticker" id="mobile-astro-ticker" aria-live="polite"></div>
+
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="星盘面板切换">
+  <button type="button" class="mob-nav-tab" data-mob-tab="title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+    <span>快捷</span>
+  </button>
+  <button type="button" class="mob-nav-tab" data-mob-tab="dock">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2"/></svg>
+    <span>控制</span>
+  </button>
+  <button type="button" class="mob-nav-tab" data-mob-tab="scenes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="13" r="2"/><path d="M6.3 15.3 10.9 7.8M13.5 7.4l4.1 4.1"/></svg>
+    <span>场景</span>
+    <i class="mob-tab-dot" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="mob-nav-tab" data-mob-tab="layers">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 21 8 12 13 3 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 18 12 23 21 18"/></svg>
+    <span>图层</span>
+  </button>
+  <button type="button" class="mob-nav-tab" data-mob-tab="obs">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 14c3-2.5 15-2.5 18 0"/><circle cx="12" cy="9" r="1.5"/></svg>
+    <span>观星点</span>
+  </button>
+  <button type="button" class="mob-nav-tab is-hidden-tab" id="mob-tab-draw" data-mob-tab="draw">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>连线</span>
+    <i class="mob-tab-dot" aria-hidden="true"></i>
+  </button>
+</nav>
+
 <!-- Fullscreen Interactive Guide & Settings Overlay -->
 <div class="fs-guide-overlay" id="fs-guide-overlay" role="dialog" aria-modal="true" aria-labelledby="fs-guide-title">
   <div class="fs-guide-card" id="fs-guide-card">
@@ -3652,21 +4631,37 @@
     </div>
     <p class="fs-guide-sub">沉浸模式已隐藏常规侧栏面板，可在下方开启或微调全屏下的旋转、缩放与自动播放。</p>
     <div class="fs-guide-grid">
-      <div class="fs-guide-tip">
+      <div class="fs-guide-tip fs-guide-tip-desktop">
         <span class="fs-guide-tip-key">滚轮 / 双指 / + −</span>
         <span class="fs-guide-tip-desc">自由放大缩小星盘细节</span>
       </div>
-      <div class="fs-guide-tip">
+      <div class="fs-guide-tip fs-guide-tip-desktop">
         <span class="fs-guide-tip-key">左键拖拽</span>
         <span class="fs-guide-tip-desc">任意平移视野浏览星官</span>
       </div>
-      <div class="fs-guide-tip">
+      <div class="fs-guide-tip fs-guide-tip-desktop">
         <span class="fs-guide-tip-key">Shift+拖拽 / ← →</span>
         <span class="fs-guide-tip-desc">手动旋转星盘（或 Shift+滚轮）</span>
       </div>
-      <div class="fs-guide-tip">
+      <div class="fs-guide-tip fs-guide-tip-desktop">
         <span class="fs-guide-tip-key">空格 / H / Esc</span>
         <span class="fs-guide-tip-desc">播停 · 打开引导 · 退出全屏</span>
+      </div>
+      <div class="fs-guide-tip fs-guide-tip-touch">
+        <span class="fs-guide-tip-key">双指捏合 / 双击</span>
+        <span class="fs-guide-tip-desc">自由缩放细节，双击快速放大或复位</span>
+      </div>
+      <div class="fs-guide-tip fs-guide-tip-touch">
+        <span class="fs-guide-tip-key">单指拖拽</span>
+        <span class="fs-guide-tip-desc">任意平移视野浏览星官</span>
+      </div>
+      <div class="fs-guide-tip fs-guide-tip-touch">
+        <span class="fs-guide-tip-key">双指旋拧 / 底部旋转键</span>
+        <span class="fs-guide-tip-desc">手动旋转星盘角度</span>
+      </div>
+      <div class="fs-guide-tip fs-guide-tip-touch">
+        <span class="fs-guide-tip-key">轻点星盘 / 底部快捷栏</span>
+        <span class="fs-guide-tip-desc">轻点星盘唤出快捷栏 · 点 ⚙ 打开引导</span>
       </div>
     </div>
     <div class="fs-settings-box">
@@ -4951,6 +5946,8 @@
       `传统分野配宿：<b>${fy.mansions}</b>｜赤经 ${fy.ra0}°–${fy.ra0 + 30}°<br>` +
       `${formatEpochYearCN(epochYear)} 宫内岁差星宿：${curMansions}<br>` +
       `古地域对应：${fy.area}`;
+    if (typeof showCompactInfoCard === 'function') showCompactInfoCard();
+    if (autoPan !== false && typeof closeCompactPanelOnPhone === 'function') closeCompactPanelOnPhone();
   }
 
   function setFenyeMode(mode) {
@@ -7095,6 +8092,8 @@
     appendHighlightedStars(sym.mansions);
     document.getElementById('info-title').textContent = sym.name + '（四灵七宿）';
     document.getElementById('info-meta').innerHTML = `${sym.desc}<br>所辖星宿：${sym.mansions.join('、')}`;
+    if (typeof showCompactInfoCard === 'function') showCompactInfoCard();
+    if (typeof closeCompactPanelOnPhone === 'function') closeCompactPanelOnPhone();
   }
 
   function setSymMode(mode) {
@@ -7944,6 +8943,7 @@
     document.getElementById('info-title').textContent = `${z.glyph} ${s[2]} · ${s[3]}（${s[4]}）`;
     document.getElementById('info-meta').innerHTML =
       `所属星座：${z.name}（${z.en}）｜${magStr}<br>${srcStr}<br>${formatEpochYearCN(epochYear)} 坐标：<b>${palace} · ${fenye} · ${mansion}</b>（赤经 ${ra.toFixed(1)}° · 赤纬 ${dec >= 0 ? '+' : ''}${dec.toFixed(1)}°）`;
+    if (typeof showCompactInfoCard === 'function') showCompactInfoCard();
   }
 
   // Convert J2000 ecliptic (lamDeg, betDeg) -> current epoch (x_screen, y_screen, ra, dec, x_canon)
@@ -8285,6 +9285,7 @@
     document.getElementById('info-meta').innerHTML =
       `骨架星体：<b>${starCnt} 星</b>${anchors ? ` · 主星：${anchors}` : ''}<br>` +
       `对应中国星官：${z.cn}<br>${formatEpochYearCN(epochYear)} 位于：<b>${curMP.palace} · ${curMP.fenye} · ${curMP.mansion}</b>（中心赤经 ${pm.ra.toFixed(1)}° · 赤纬 ${pm.dec >= 0 ? '+' : ''}${pm.dec.toFixed(1)}°）`;
+    if (typeof showCompactInfoCard === 'function') showCompactInfoCard();
   }
 
   function focusZodiac(zid, autoPan) {
@@ -8320,6 +9321,7 @@
 
     pinnedAst = z.name;
     updateZodiacSummaryCard(z);
+    if (autoPan !== false && typeof closeCompactPanelOnPhone === 'function') closeCompactPanelOnPhone();
   }
 
   function setZodiacMode(mode) {
@@ -8453,6 +9455,7 @@
     document.getElementById('info-title').textContent = title;
     document.getElementById('info-meta').innerHTML =
       `${escapeHtml(sub)}${cntStr}<br>宫宿分野：${palace} · ${fenye} · ${mansion}｜赤经 ${ra.toFixed(1)}° · 赤纬 ${dec >= 0 ? '+' : ''}${dec.toFixed(1)}°<br>${obsLine}${helBadge}`;
+    if (typeof showCompactInfoCard === 'function') showCompactInfoCard();
   }
 
   // =========================================================================
@@ -8631,18 +9634,22 @@
   function hitTestCustomDrawTarget(dx, dy, domTarget) {
     const starsLayerEl = document.getElementById('layer-stars');
     if (starsLayerEl && starsLayerEl.style.display === 'none') return null;
-    // 1. Generous spatial star snap across all visible & shown stars
+    // 1. Generous spatial star snap across all visible & shown stars (touch-expanded on mobile/tablet)
     if (dx * dx + dy * dy <= 1018 * 1018) {
       const cx = mx(dx), cy = dy;
-      const snapR = Math.max(9.0, Math.min(20.0, 17.5 / Math.sqrt(Math.max(0.55, zoom))));
+      const isTouch = (typeof _lastPointerType !== 'undefined' && (_lastPointerType === 'touch' || _lastPointerType === 'pen'));
+      const baseSnap = Math.max(9.0, Math.min(20.0, 17.5 / Math.sqrt(Math.max(0.55, zoom))));
+      const touchSnap = isTouch ? Math.min(48.0, 24.0 / Math.max(0.06, svgPxPerUnit * zoom)) : 0;
+      const snapR = Math.max(baseSnap, touchSnap);
+      const boxLim = snapR + 6;
       let bestIdx = -1, bestScore = 1e9;
       for (let i = 0; i < epochStars.length; i++) {
         const st = epochStars[i];
         if (!st.visible || st.shownNow === false) continue;
         const ddx = st.x - cx;
-        if (ddx > 24 || ddx < -24) continue;
+        if (ddx > boxLim || ddx < -boxLim) continue;
         const ddy = st.y - cy;
-        if (ddy > 24 || ddy < -24) continue;
+        if (ddy > boxLim || ddy < -boxLim) continue;
         const d2 = ddx * ddx + ddy * ddy;
         const spec = STAR_SPEC[String(st.m)] || STAR_SPEC['5'];
         const rLim = Math.max(snapR, (spec.rOut || spec.r || 5) + 3.5);
@@ -9081,6 +10088,7 @@
     if (topSavedBtn) {
       topSavedBtn.classList.toggle('active', isScenesDockOpen || (linesOnChart && validChains.length > 0));
     }
+    if (typeof syncCompactDrawTabUi === 'function') syncCompactDrawTabUi();
     const chkShowSaved = document.getElementById('chk-show-saved-lines');
     if (chkShowSaved && chkShowSaved.checked !== linesOnChart) {
       chkShowSaved.checked = linesOnChart;
@@ -9134,7 +10142,8 @@
     if (activeDotEl) activeDotEl.style.background = customDrawColor;
     const bar = document.getElementById('draw-line-bar');
     if (bar) {
-      bar.classList.toggle('visible', customDrawMode && drawDockCollapsed);
+      const compactActive = (typeof isCompactUiActive === 'function' && isCompactUiActive());
+      bar.classList.toggle('visible', customDrawMode && (drawDockCollapsed || compactActive));
       if (typeof syncDrawLineBarPlacement === 'function') syncDrawLineBarPlacement();
     }
     stage.classList.toggle('draw-line-mode', customDrawMode);
@@ -9830,9 +10839,14 @@
         if (s2) s2.textContent = msg;
       }
       if (typeof saveSwitchPrefs === 'function') saveSwitchPrefs();
+      if (typeof closeCompactPanel === 'function' && typeof isCompactUiActive === 'function' && isCompactUiActive()) {
+        closeCompactPanel();
+        if (typeof hideCompactInfoCard === 'function') hideCompactInfoCard();
+      }
       scheduleDiscBake(30);
     }
     syncCustomLinesUiList();
+    if (typeof syncCompactDrawTabUi === 'function') syncCompactDrawTabUi();
   }
 
   // Part A: Show / Hide Configured Star Lines & Scenes Panel (without entering click-drawing mode)
@@ -9861,6 +10875,7 @@
     setCustomLinesLayerVisible(false);
     if (typeof closeSaveSceneInlineForm === 'function') closeSaveSceneInlineForm();
     syncCustomLinesUiList();
+    if (typeof syncCompactDrawTabUi === 'function') syncCompactDrawTabUi();
     if (typeof saveSwitchPrefs === 'function') saveSwitchPrefs();
     scheduleDiscBake(30);
   }
@@ -9890,6 +10905,7 @@
     const drawDockEl = document.getElementById('hud-draw-dock');
     if (drawDockEl) drawDockEl.classList.add('dock-hidden');
     syncCustomLinesUiList();
+    if (typeof syncCompactDrawTabUi === 'function') syncCompactDrawTabUi();
     if (typeof saveSwitchPrefs === 'function') saveSwitchPrefs();
     scheduleDiscBake(30);
   }
@@ -10130,22 +11146,37 @@
     resizeAstroDynCanvas();
   }
   updateStageMetrics();
-  window.addEventListener('resize', () => {
-    updateStageMetrics();
-    syncProxyTransform();
-    if (astroGpuActive) {
-      renderAstroDynCanvasNow();
-    } else if (!fastNavActive) {
-      commitViewportTransform();
-    }
+  let _stageMetricResizeRaf = null;
+  function scheduleStageMetricsSync() {
+    if (_stageMetricResizeRaf) return;
+    _stageMetricResizeRaf = requestAnimationFrame(() => {
+      _stageMetricResizeRaf = null;
+      updateStageMetrics();
+      syncProxyTransform();
+      if (astroGpuActive) {
+        renderAstroDynCanvasNow();
+      } else if (!fastNavActive) {
+        commitViewportTransform();
+      }
+    });
+  }
+  window.addEventListener('resize', scheduleStageMetricsSync);
+  window.addEventListener('orientationchange', () => {
+    setTimeout(scheduleStageMetricsSync, 80);
+    setTimeout(scheduleStageMetricsSync, 280);
   });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleStageMetricsSync);
+  }
 
-  // Persistent 3584x3584 GPU TextureLayer of the unrotated sky disc (#disc-rotate), baked once when idle
+  // Adaptive GPU TextureLayer sizes (keeps desktop razor-sharp 3584/3072 while preventing iOS/mobile canvas RAM limits!)
   const DISC_TEX_HALF = 1220;
-  const DISC_TEX_SIZE = 3584;
+  const _isCoarseTouchDev = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const _minScreenDim = Math.min(window.screen?.width || window.innerWidth || 1280, window.screen?.height || window.innerHeight || 800);
+  const DISC_TEX_SIZE = (_isCoarseTouchDev && _minScreenDim <= 640) ? 2048 : (_isCoarseTouchDev && _minScreenDim <= 1100 ? 2560 : 3584);
   discTexCanvas.width = DISC_TEX_SIZE;
   discTexCanvas.height = DISC_TEX_SIZE;
-  const ASTRO_PLATE_SIZE = 3072;
+  const ASTRO_PLATE_SIZE = (_isCoarseTouchDev && _minScreenDim <= 640) ? 2048 : (_isCoarseTouchDev && _minScreenDim <= 1100 ? 2560 : 3072);
   if (astroPlateCanvas) {
     astroPlateCanvas.width = ASTRO_PLATE_SIZE;
     astroPlateCanvas.height = ASTRO_PLATE_SIZE;
@@ -11519,8 +12550,12 @@
   let dragging = false, dragMoved = false, dragStartX = 0, dragStartY = 0, startPanX = 0, startPanY = 0;
   let rotateDragging = false, rotDragStartAngle = 0, rotDragStartDeg = 0;
   let dragStartClientX = 0, dragStartClientY = 0;
+  let _lastPointerType = 'mouse';
   const activePointers = new Map();
   let pinchActive = false, pinchPrevDist = 0, pinchPrevMidX = 0, pinchPrevMidY = 0;
+  let pinchPrevAngle = 0, pinchTwistAccum = 0, pinchTwistUnlocked = false, pinchRotatedAny = false;
+  let _lastTouchTapTime = 0, _lastTouchTapX = 0, _lastTouchTapY = 0;
+  let _suppressNextClickAfterDoubleTap = false;
   let hoverRaf = null, lastHoverX = 0, lastHoverY = 0, lastHoverTarget = null;
   const infoTitleEl = document.getElementById('info-title');
   const infoMetaEl = document.getElementById('info-meta');
@@ -11530,15 +12565,19 @@
     const zLayer = document.getElementById('layer-western-zodiac-stars');
     if (zLayer && zLayer.style.display === 'none') return -1;
     if (!zodiacHitList.length || dx * dx + dy * dy > 1015 * 1015) return -1;
-    const rLim = Math.max(5.5, Math.min(11.0, 10.0 / Math.sqrt(Math.max(0.65, zoom))));
+    const isTouch = (_lastPointerType === 'touch' || _lastPointerType === 'pen');
+    const baseLim = Math.max(5.5, Math.min(11.0, 10.0 / Math.sqrt(Math.max(0.65, zoom))));
+    const touchLim = isTouch ? Math.min(40.0, 20.0 / Math.max(0.06, svgPxPerUnit * zoom)) : 0;
+    const rLim = Math.max(baseLim, touchLim);
+    const boxLim = rLim + 2;
     const r2 = rLim * rLim;
     let best = -1, bestD2 = 1e9;
     for (let i = 0; i < zodiacHitList.length; i++) {
       const p = zodiacHitList[i].pos;
       const ddx = p.x - dx;
-      if (ddx > 13 || ddx < -13) continue;
+      if (ddx > boxLim || ddx < -boxLim) continue;
       const ddy = p.y - dy;
-      if (ddy > 13 || ddy < -13) continue;
+      if (ddy > boxLim || ddy < -boxLim) continue;
       const d2 = ddx * ddx + ddy * ddy;
       if (d2 <= r2 && d2 < bestD2) {
         bestD2 = d2;
@@ -11553,15 +12592,19 @@
     if (starsLayer && starsLayer.style.display === 'none') return -1;
     if (dx * dx + dy * dy > 1015 * 1015) return -1;
     const cx = mx(dx), cy = dy;
-    const baseR = Math.max(6.0, Math.min(12.5, 11.0 / Math.sqrt(Math.max(0.65, zoom))));
+    const isTouch = (_lastPointerType === 'touch' || _lastPointerType === 'pen');
+    const baseDesktop = Math.max(6.0, Math.min(12.5, 11.0 / Math.sqrt(Math.max(0.65, zoom))));
+    const touchLim = isTouch ? Math.min(42.0, 21.0 / Math.max(0.06, svgPxPerUnit * zoom)) : 0;
+    const baseR = Math.max(baseDesktop, touchLim);
+    const boxLim = baseR + 5;
     let bestIdx = -1, bestScore = 1e9;
     for (let i = 0; i < epochStars.length; i++) {
       const st = epochStars[i];
       if (!st.visible || st.shownNow === false) continue;
       const ddx = st.x - cx;
-      if (ddx > 16 || ddx < -16) continue;
+      if (ddx > boxLim || ddx < -boxLim) continue;
       const ddy = st.y - cy;
-      if (ddy > 16 || ddy < -16) continue;
+      if (ddy > boxLim || ddy < -boxLim) continue;
       const d2 = ddx * ddx + ddy * ddy;
       const spec = STAR_SPEC[String(st.m)] || STAR_SPEC['5'];
       const rLim = Math.max(baseR, (spec.rOut || spec.r || 5) + 1.5);
@@ -11696,13 +12739,15 @@
 
   stage.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    _lastPointerType = e.pointerType || 'mouse';
     cancelZoomAnim();
     if (wheelCommitTimer) { clearTimeout(wheelCommitTimer); wheelCommitTimer = null; }
     stage.style.cursor = '';
-    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: _lastPointerType });
     if (activePointers.size === 1) {
       dragging = true;
       pinchActive = false;
+      pinchRotatedAny = false;
       dragMoved = false;
       rotateDragging = false;
       stage.classList.add('dragging');
@@ -11726,21 +12771,32 @@
       pinchActive = true;
       rotateDragging = false;
       dragMoved = true;
+      _lastTouchTapTime = 0;
       const pts = Array.from(activePointers.values());
       pinchPrevDist = Math.max(8, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
       pinchPrevMidX = (pts[0].x + pts[1].x) * 0.5;
       pinchPrevMidY = (pts[0].y + pts[1].y) * 0.5;
+      pinchPrevAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180.0 / Math.PI;
+      pinchTwistAccum = 0;
+      pinchTwistUnlocked = false;
     }
   });
 
   window.addEventListener('pointermove', (e) => {
     if (activePointers.has(e.pointerId)) {
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const prevPtr = activePointers.get(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: (prevPtr && prevPtr.type) || e.pointerType || 'mouse' });
       if (activePointers.size >= 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.max(8, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
         const midX = (pts[0].x + pts[1].x) * 0.5;
         const midY = (pts[0].y + pts[1].y) * 0.5;
+        const curAng = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180.0 / Math.PI;
+        let dAng = curAng - pinchPrevAngle;
+        if (dAng > 180) dAng -= 360;
+        else if (dAng < -180) dAng += 360;
+        pinchPrevAngle = curAng;
+
         const mPrev = clientToSvg(pinchPrevMidX, pinchPrevMidY);
         const mCur = clientToSvg(midX, midY);
         panX += (mCur.x - mPrev.x);
@@ -11753,10 +12809,32 @@
             zoom = newZoom;
           }
         }
+        // Two-finger twist-to-rotate with 14° cumulative deadzone (zero drift during normal pinch-zoom!)
+        const canTwistRot = !customDrawMode && (!isImmersiveFullscreen || fsAllowRotate);
+        if (canTwistRot && Math.abs(dAng) < 45) {
+          if (!pinchTwistUnlocked) {
+            pinchTwistAccum += dAng;
+            if (Math.abs(pinchTwistAccum) >= 14.0) {
+              pinchTwistUnlocked = true;
+              if (astroPlaying) {
+                _fsAutoStartedPlay = false;
+                setAstroPlaying(false);
+              }
+              manualRotOverride = true;
+            }
+          } else if (Math.abs(dAng) > 0.05) {
+            rotDeg = (((rotDeg + dAng) % 360) + 360) % 360;
+            pinchRotatedAny = true;
+          }
+        }
         pinchPrevDist = dist;
         pinchPrevMidX = midX;
         pinchPrevMidY = midY;
-        scheduleFastNav(0);
+        if (pinchTwistUnlocked) {
+          commitViewportTransform();
+        } else {
+          scheduleFastNav(0);
+        }
       } else if (dragging && rotateDragging && !pinchActive) {
         if (!dragMoved && Math.hypot(e.clientX - dragStartClientX, e.clientY - dragStartClientY) > 3) {
           dragMoved = true;
@@ -11793,32 +12871,82 @@
     }
   });
 
+  function clearStaleStagePointers() {
+    if (!activePointers.size && !dragging) return;
+    activePointers.clear();
+    dragging = false;
+    pinchActive = false;
+    rotateDragging = false;
+    pinchTwistUnlocked = false;
+    pinchRotatedAny = false;
+    dragMoved = false;
+    stage.classList.remove('dragging');
+    if (fastNavActive) commitViewportTransform();
+  }
+  window.addEventListener('blur', clearStaleStagePointers);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearStaleStagePointers();
+  });
+
   function handlePointerEnd(e) {
     if (!activePointers.has(e.pointerId)) return;
+    const endedPtr = activePointers.get(e.pointerId);
     activePointers.delete(e.pointerId);
     if (activePointers.size >= 2) {
       const pts = Array.from(activePointers.values());
       pinchPrevDist = Math.max(8, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
       pinchPrevMidX = (pts[0].x + pts[1].x) * 0.5;
       pinchPrevMidY = (pts[0].y + pts[1].y) * 0.5;
+      pinchPrevAngle = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180.0 / Math.PI;
     } else if (activePointers.size === 1) {
       const rem = Array.from(activePointers.values())[0];
       pinchActive = false;
+      pinchTwistUnlocked = false;
       dragStartClientX = rem.x;
       dragStartClientY = rem.y;
       const p = clientToSvg(rem.x, rem.y);
       dragStartX = p.x; dragStartY = p.y;
       startPanX = panX; startPanY = panY;
     } else {
-      const wasRotDrag = rotateDragging && dragMoved;
+      const wasRotDrag = (rotateDragging && dragMoved) || pinchRotatedAny;
+      const wasQuickTouchTap = (
+        e.type === 'pointerup' &&
+        !dragMoved &&
+        !pinchActive &&
+        ((endedPtr && endedPtr.type === 'touch') || e.pointerType === 'touch')
+      );
       dragging = false;
       pinchActive = false;
       rotateDragging = false;
+      pinchTwistUnlocked = false;
+      pinchRotatedAny = false;
       stage.classList.remove('dragging');
       if (fastNavActive) commitViewportTransform();
       if (wasRotDrag) {
         syncManualRotationVisuals();
         if (origScanEnabled) syncOrigScanLayer();
+      }
+      if (wasQuickTouchTap) {
+        if (isImmersiveFullscreen && typeof pokeFsFloatingBar === 'function') pokeFsFloatingBar();
+        const nowTap = Date.now();
+        if (!customDrawMode && (!isImmersiveFullscreen || fsAllowZoom) &&
+            (nowTap - _lastTouchTapTime) < 300 &&
+            Math.hypot(e.clientX - _lastTouchTapX, e.clientY - _lastTouchTapY) < 28) {
+          _lastTouchTapTime = 0;
+          _suppressNextClickAfterDoubleTap = true;
+          setTimeout(() => { _suppressNextClickAfterDoubleTap = false; }, 360);
+          if (zoom >= 3.2) {
+            cancelZoomAnim();
+            zoom = 1.0; panX = 0; panY = 0;
+            applyTransform();
+          } else {
+            animateZoomAt(1.85, e.clientX, e.clientY);
+          }
+        } else {
+          _lastTouchTapTime = nowTap;
+          _lastTouchTapX = e.clientX;
+          _lastTouchTapY = e.clientY;
+        }
       }
       if (dragMoved) {
         setTimeout(() => { dragMoved = false; }, 60);
@@ -11828,6 +12956,7 @@
   window.addEventListener('pointerup', handlePointerEnd);
   window.addEventListener('pointercancel', handlePointerEnd);
   stage.addEventListener('dblclick', (e) => {
+    if (_lastPointerType === 'touch') return;
     if (customDrawMode) {
       e.preventDefault();
       finishActiveDrawChain();
@@ -11842,6 +12971,7 @@
     finishActiveDrawChain();
   });
   stage.addEventListener('click', (ev) => {
+    if (_suppressNextClickAfterDoubleTap) { _suppressNextClickAfterDoubleTap = false; return; }
     if (dragMoved) { dragMoved = false; return; }
     if (customDrawMode) {
       handleCustomDrawClick(ev);
@@ -11912,7 +13042,7 @@
       }
     }
 
-    // 3. Background click clears pinned selection
+    // 3. Background click clears pinned selection (or dismisses compact scene info card)
     if (pinnedAst || activeFenyeId || activeZodiacId) {
       pinnedAst = null;
       activeShareAst = null;
@@ -11924,6 +13054,8 @@
       if (hadFenye) renderFenye();
       if (hadZodiac) renderWesternZodiac();
       resetInfoCard();
+    } else if (typeof hideCompactInfoCard === 'function' && document.body.classList.contains('compact-info-visible')) {
+      hideCompactInfoCard();
     }
   });
 
@@ -12248,7 +13380,9 @@
       if (!inRenderAll && !astroPlaying) scheduleDiscBake(60);
 
       if (astroPlaying) {
-        if (isImmersiveFullscreen || !document.body.classList.contains('right-dock-open')) return;
+        if (isImmersiveFullscreen) return;
+        const compactOn = (typeof isCompactUiActive === 'function' && isCompactUiActive());
+        if (!compactOn && !document.body.classList.contains('right-dock-open')) return;
         if ((nowMs - _lastAstroUiMs) < 220) return;
       }
     }
@@ -12257,6 +13391,13 @@
     const dateStr = dayToMonthDay(astroDay);
     const termStr = nearestSolarTerm(astroDay);
     const hourStr = hourToShichen(astroHour);
+    const mobTickerEl = document.getElementById('mobile-astro-ticker');
+    if (mobTickerEl) {
+      const hh = Math.floor(((astroHour % 24) + 24) % 24);
+      const mm = Math.floor(((((astroHour % 24) + 24) % 24) - hh) * 60);
+      const hmStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      mobTickerEl.textContent = `${dateStr} · ${termStr} · ${hmStr}`;
+    }
     const lstH = Math.floor(lst / 15), lstM = Math.floor(((lst / 15) - lstH) * 60);
     const southMP = findMansionAndPalace(lst);
     const sunMP = findMansionAndPalace(sunRa);
@@ -12358,6 +13499,7 @@
     const playBtn = document.getElementById('btn-astro-play');
     const quickBtn = document.getElementById('btn-astro-quick');
     const fsPlayBtn = document.getElementById('btn-fs-play');
+    const mobPlayBtn = document.getElementById('mob-play-btn');
     playBtn.textContent = play ? '⏸ 暂停旋转' : '▶ 播放旋转';
     playBtn.classList.toggle('active', play);
     quickBtn.textContent = play ? '⏸ 暂停旋转' : '▶ 天文旋转';
@@ -12365,6 +13507,11 @@
     if (fsPlayBtn) {
       fsPlayBtn.textContent = play ? '⏸ 暂停' : '▶ 播放';
       fsPlayBtn.classList.toggle('active', play);
+    }
+    if (mobPlayBtn) {
+      mobPlayBtn.textContent = play ? '⏸' : '▶';
+      mobPlayBtn.setAttribute('aria-label', play ? '⏸ 暂停旋转' : '▶ 天文旋转');
+      mobPlayBtn.classList.toggle('active', play);
     }
     if (play) {
       if (rafId) {
@@ -12617,6 +13764,7 @@
     const cnt = (typeof searchIndex !== 'undefined' && searchIndex.length) ? `（${searchIndex.length} 项）` : '';
     document.getElementById('info-title').textContent = '悬停或点击星官查看详情';
     document.getElementById('info-meta').innerHTML = `滚轮/双指缩放 · 拖拽平移 · 支持检索星官、二十八宿、十二星座与九州分野${cnt}<br>鼠标坐标：—`;
+    if (typeof hideCompactInfoCard === 'function') hideCompactInfoCard();
   }
   document.getElementById('zoom-reset').addEventListener('click', () => {
     cancelZoomAnim();
@@ -12719,6 +13867,7 @@
     document.body.classList.toggle('right-dock-open', !!(rDock && !rDock.classList.contains('collapsed')));
   }
   document.getElementById('dock-toggle').addEventListener('click', () => {
+    if (typeof isCompactUiActive === 'function' && isCompactUiActive()) return;
     const dock = document.getElementById('hud-dock');
     const col = dock.classList.toggle('collapsed');
     document.getElementById('dock-arrow').textContent = col ? '▸' : '▾';
@@ -12743,7 +13892,8 @@
     if (obsDockEl) { obsDockEl.classList.add('collapsed'); if (obsArrowEl) obsArrowEl.textContent = '▸'; }
   }
   document.getElementById('scenes-dock-toggle')?.addEventListener('click', (ev) => {
-    if (ev.target && ev.target.closest && ev.target.closest('#btn-scenes-dock-hide')) return;
+    if (ev.target && ev.target.closest && ev.target.closest('#btn-scenes-dock-hide, .compact-sheet-hdr-acts, .compact-sheet-handle-bar')) return;
+    if (typeof isCompactUiActive === 'function' && isCompactUiActive()) return;
     if (!scenesDockEl) return;
     if (scenesDockEl._suppressHeaderClickUntil && Date.now() < scenesDockEl._suppressHeaderClickUntil) {
       scenesDockEl._suppressHeaderClickUntil = 0;
@@ -12757,8 +13907,13 @@
   document.getElementById('btn-scenes-dock-hide')?.addEventListener('click', (ev) => {
     ev.stopPropagation();
     hideSavedLinesDisplay();
+    if (typeof isCompactUiActive === 'function' && isCompactUiActive() && typeof closeCompactPanel === 'function') {
+      closeCompactPanel();
+    }
   });
-  document.getElementById('layers-dock-toggle')?.addEventListener('click', () => {
+  document.getElementById('layers-dock-toggle')?.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest('.compact-sheet-hdr-acts, .compact-sheet-handle-bar')) return;
+    if (typeof isCompactUiActive === 'function' && isCompactUiActive()) return;
     if (!layersDockEl) return;
     if (layersDockEl._suppressHeaderClickUntil && Date.now() < layersDockEl._suppressHeaderClickUntil) {
       layersDockEl._suppressHeaderClickUntil = 0;
@@ -12769,7 +13924,9 @@
     _lastInteractedDockId = 'hud-layers-dock';
     if (!col) resolveFloatingDockCollisions('hud-layers-dock', true);
   });
-  document.getElementById('obs-dock-toggle')?.addEventListener('click', () => {
+  document.getElementById('obs-dock-toggle')?.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest('.compact-sheet-hdr-acts, .compact-sheet-handle-bar')) return;
+    if (typeof isCompactUiActive === 'function' && isCompactUiActive()) return;
     if (!obsDockEl) return;
     if (obsDockEl._suppressHeaderClickUntil && Date.now() < obsDockEl._suppressHeaderClickUntil) {
       obsDockEl._suppressHeaderClickUntil = 0;
@@ -12853,7 +14010,7 @@
   // Dynamically compute vertical space between .hud-title bottom and #hud-info / bottom #draw-line-bar top so parallel docks never overlap #hud-info or clip off-screen
   function syncLeftDocksVerticalBudget() {
     const parEl = document.getElementById('hud-parallel-docks');
-    if (document.body.classList.contains('shj-embed') || document.body.classList.contains('shj-overlay-mode')) {
+    if (document.body.classList.contains('shj-embed') || document.body.classList.contains('shj-overlay-mode') || (typeof isCompactUiActive === 'function' && isCompactUiActive())) {
       document.documentElement.style.removeProperty('--left-docks-max-h');
       document.documentElement.style.removeProperty('--left-dock-item-max-h');
       if (parEl) parEl.classList.remove('is-scrollable');
@@ -12897,6 +14054,14 @@
   function syncDrawLineBarPlacement() {
     const bar = document.getElementById('draw-line-bar');
     if (!bar) return;
+    if (typeof isCompactUiActive === 'function' && isCompactUiActive()) {
+      bar.style.top = '';
+      bar.style.bottom = '';
+      bar.style.left = '';
+      bar.style.transform = '';
+      bar.style.maxWidth = '';
+      return;
+    }
     if (!bar.classList.contains('visible')) {
       syncLeftDocksVerticalBudget();
       return;
@@ -12953,7 +14118,7 @@
   // Adaptive 2D collision solver: whenever any panel expands, opens, resizes, or finishes dragging,
   // automatically shifts overlapped sibling tabs aside (horizontally or vertically) so no tab covers another!
   function resolveFloatingDockCollisions(anchorId, persist) {
-    if ((window.innerWidth || 1280) <= 640 || _activeDraggingDockId) return;
+    if ((typeof isCompactUiActive === 'function' && isCompactUiActive()) || (window.innerWidth || 1280) <= 640 || _activeDraggingDockId) return;
     const floatingEls = PARALLEL_DOCK_IDS
       .map(id => document.getElementById(id))
       .filter(el => el && !el.classList.contains('dock-hidden') && el.classList.contains('is-floating'));
@@ -13119,7 +14284,7 @@
 
   function applySavedParallelDockPositions() {
     if (!dockCustomPositions || typeof dockCustomPositions !== 'object') return;
-    if ((window.innerWidth || 1280) <= 640) {
+    if ((typeof isCompactUiActive === 'function' && isCompactUiActive()) || (window.innerWidth || 1280) <= 640) {
       if (Object.keys(dockCustomPositions).length > 0) _narrowFlowFallback = true;
       syncResetDocksBtnUi();
       return;
@@ -13149,7 +14314,7 @@
 
       headerEl.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if ((window.innerWidth || 1280) <= 640) return;
+        if ((typeof isCompactUiActive === 'function' && isCompactUiActive()) || (window.innerWidth || 1280) <= 640) return;
         if (e.target && e.target.closest && e.target.closest('button, input, select, textarea, a, label')) return;
 
         _lastInteractedDockId = dockId;
@@ -13249,9 +14414,10 @@
     syncDrawLineBarPlacement();
 
     window.addEventListener('resize', () => {
+      if (typeof syncResponsiveLayoutMode === 'function') syncResponsiveLayoutMode();
       syncLeftDocksVerticalBudget();
       syncDrawLineBarPlacement();
-      if ((window.innerWidth || 1280) <= 640) {
+      if ((typeof isCompactUiActive === 'function' && isCompactUiActive()) || (window.innerWidth || 1280) <= 640) {
         // Temporarily release floating docks into responsive flow so none get stranded off-screen when narrowed
         let releasedAny = false;
         for (const id of PARALLEL_DOCK_IDS) {
@@ -13260,6 +14426,7 @@
             d.classList.remove('is-floating', 'is-dragging-dock');
             d.style.left = '';
             d.style.top = '';
+            d.style.maxHeight = '';
             d.style.zIndex = '';
             releasedAny = true;
           }
@@ -13281,6 +14448,309 @@
         }
       }
       resolveFloatingDockCollisions(_lastInteractedDockId, false);
+    });
+  }
+
+  // =========================================================================
+  // 9C. ADAPTIVE MOBILE & TABLET LAYOUT CONTROLLER (Bottom Sheet / Side Drawer)
+  // =========================================================================
+  const COMPACT_PANEL_MAP = {
+    title: 'hud-title',
+    dock: 'hud-dock',
+    scenes: 'hud-scenes-dock',
+    layers: 'hud-layers-dock',
+    obs: 'hud-obs-dock',
+    draw: 'hud-draw-dock'
+  };
+  let _compactLayoutMode = 'desktop'; // 'desktop' | 'tablet' | 'phone'
+  let _compactLandscape = false;
+  let _activeCompactTab = null;
+  let _compactSheetTall = false;
+
+  function isCompactUiActive() {
+    return _compactLayoutMode !== 'desktop';
+  }
+
+  function showCompactInfoCard() {
+    if (!isCompactUiActive()) return;
+    document.body.classList.add('compact-info-visible');
+  }
+
+  function hideCompactInfoCard() {
+    document.body.classList.remove('compact-info-visible');
+  }
+
+  function syncCompactDrawTabUi() {
+    const drawTab = document.getElementById('mob-tab-draw');
+    if (drawTab) {
+      const showDraw = !!(customDrawMode || drawDockVisible);
+      drawTab.classList.toggle('is-hidden-tab', !showDraw);
+      drawTab.classList.toggle('has-badge', !!customDrawMode);
+      if (!showDraw && _activeCompactTab === 'draw') {
+        closeCompactPanel();
+      }
+    }
+    const scenesTab = document.querySelector('.mob-nav-tab[data-mob-tab="scenes"]');
+    if (scenesTab) {
+      const hasLines = Array.isArray(customChains) && customChains.length > 0 && isCustomLinesLayerVisible();
+      scenesTab.classList.toggle('has-badge', !!hasLines);
+    }
+  }
+
+  function syncCompactSheetHeightUi() {
+    document.body.classList.toggle('compact-sheet-tall', !!(_compactSheetTall && _activeCompactTab));
+    document.querySelectorAll('.compact-sheet-expand').forEach((btn) => {
+      btn.textContent = _compactSheetTall ? '⤡' : '⤢';
+    });
+  }
+
+  function closeCompactPanel() {
+    _activeCompactTab = null;
+    _compactSheetTall = false;
+    for (const pid of Object.values(COMPACT_PANEL_MAP)) {
+      document.getElementById(pid)?.classList.remove('compact-panel-open');
+    }
+    document.body.classList.remove('compact-sheet-open', 'compact-sheet-tall');
+    document.querySelectorAll('.mob-nav-tab').forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    syncCompactSheetHeightUi();
+  }
+
+  function closeCompactPanelOnPhone() {
+    if (_compactLayoutMode === 'phone' && !_compactLandscape && _activeCompactTab) {
+      closeCompactPanel();
+    }
+  }
+
+  function openCompactPanel(tabKey, opts) {
+    if (!isCompactUiActive()) return;
+    const panelId = COMPACT_PANEL_MAP[tabKey];
+    const panelEl = panelId ? document.getElementById(panelId) : null;
+    if (!panelEl) return;
+    const forceOpen = !!(opts && opts.forceOpen);
+    if (_activeCompactTab === tabKey && !forceOpen) {
+      closeCompactPanel();
+      return;
+    }
+    for (const pid of Object.values(COMPACT_PANEL_MAP)) {
+      const el = document.getElementById(pid);
+      if (el) el.classList.toggle('compact-panel-open', pid === panelId);
+    }
+    _activeCompactTab = tabKey;
+    _compactSheetTall = !!(opts && opts.tall);
+    document.body.classList.add('compact-sheet-open');
+    syncCompactSheetHeightUi();
+    document.querySelectorAll('.mob-nav-tab').forEach((b) => {
+      const act = b.getAttribute('data-mob-tab') === tabKey;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-pressed', act ? 'true' : 'false');
+    });
+    if (opts && opts.focusSearch) {
+      setTimeout(() => {
+        const inp = document.getElementById('search-input');
+        if (inp) {
+          inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inp.focus();
+        }
+      }, 120);
+    }
+  }
+
+  function toggleCompactSheetHeight() {
+    if (!_activeCompactTab) return;
+    _compactSheetTall = !_compactSheetTall;
+    syncCompactSheetHeightUi();
+  }
+
+  function initCompactSheetChrome() {
+    const dockHeaders = [
+      ['dock', 'hud-dock', 'dock-toggle'],
+      ['scenes', 'hud-scenes-dock', 'scenes-dock-toggle'],
+      ['draw', 'hud-draw-dock', 'draw-dock-toggle'],
+      ['layers', 'hud-layers-dock', 'layers-dock-toggle'],
+      ['obs', 'hud-obs-dock', 'obs-dock-toggle']
+    ];
+    for (const [tabKey, panelId, headerId] of dockHeaders) {
+      const panelEl = document.getElementById(panelId);
+      const headerEl = document.getElementById(headerId);
+      if (!panelEl || !headerEl || panelEl.dataset.compactChromeReady) continue;
+      panelEl.dataset.compactChromeReady = '1';
+
+      // Insert swipe-handle pill bar above each dock header (shown ONLY on Phone Portrait!)
+      const handleBar = document.createElement('div');
+      handleBar.className = 'compact-sheet-handle-bar';
+      handleBar.setAttribute('data-sheet-handle', tabKey);
+      handleBar.title = '展开 / 收起面板高度';
+      handleBar.innerHTML = '<span class="compact-sheet-handle-pill"></span>';
+      panelEl.insertBefore(handleBar, headerEl);
+
+      // Append compact expand/close buttons into header (hidden on desktop!)
+      const acts = document.createElement('span');
+      acts.className = 'compact-sheet-hdr-acts';
+      acts.innerHTML =
+        `<button type="button" class="compact-sheet-btn compact-sheet-expand" data-sheet-expand="${tabKey}" aria-label="展开 / 收起面板高度" title="展开 / 收起面板高度">⤢</button>` +
+        `<button type="button" class="compact-sheet-btn compact-sheet-close" data-sheet-close="${tabKey}" aria-label="关闭面板" title="关闭面板">×</button>`;
+      headerEl.appendChild(acts);
+    }
+
+    // Bind expand & close buttons across all 6 panels (including #hud-title)
+    document.querySelectorAll('[data-sheet-close]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeCompactPanel();
+      });
+    });
+    document.querySelectorAll('[data-sheet-expand]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleCompactSheetHeight();
+      });
+    });
+
+    // Touch swipe-down / swipe-up on sheet headers & handles (Phone Portrait)
+    // Uses window-level pointerup/pointercancel so dragging > 42px past the thin handle bar always completes cleanly!
+    const swipeTargets = document.querySelectorAll('.compact-sheet-handle-bar, #compact-title-sheet-hdr, #dock-toggle, #scenes-dock-toggle, #draw-dock-toggle, #layers-dock-toggle, #obs-dock-toggle');
+    swipeTargets.forEach((hdr) => {
+      hdr.addEventListener('pointerdown', (e) => {
+        if (!isCompactUiActive() || _compactLayoutMode !== 'phone' || _compactLandscape) return;
+        if (e.target && e.target.closest && e.target.closest('button, input, select')) return;
+        if (hdr.id === 'compact-title-sheet-hdr' && e.target && e.target.closest && e.target.closest('.compact-sheet-handle-bar')) return;
+        const activePid = e.pointerId;
+        const sy = e.clientY;
+        const sTime = Date.now();
+        const cleanup = () => {
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onCancel);
+        };
+        const onCancel = (ev) => {
+          if (ev.pointerId === activePid) cleanup();
+        };
+        const onEnd = (ev) => {
+          if (ev.pointerId !== activePid) return;
+          cleanup();
+          const dy = ev.clientY - sy;
+          const dt = Date.now() - sTime;
+          if (dy > 42) {
+            if (_compactSheetTall) {
+              _compactSheetTall = false;
+              syncCompactSheetHeightUi();
+            } else {
+              closeCompactPanel();
+            }
+          } else if (dy < -36) {
+            _compactSheetTall = true;
+            syncCompactSheetHeightUi();
+          } else if (Math.abs(dy) < 10 && dt < 300 && hdr.classList.contains('compact-sheet-handle-bar')) {
+            toggleCompactSheetHeight();
+          }
+        };
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onCancel);
+      });
+    });
+
+    // Mobile Top Bar & Bottom Nav Actions
+    document.getElementById('compact-sheet-backdrop')?.addEventListener('click', () => closeCompactPanel());
+    document.getElementById('mob-brand-btn')?.addEventListener('click', () => openCompactPanel('title'));
+    document.getElementById('mob-search-btn')?.addEventListener('click', () => openCompactPanel('dock', { forceOpen: true, tall: true, focusSearch: true }));
+    document.getElementById('mob-play-btn')?.addEventListener('click', () => setAstroPlaying(!astroPlaying));
+    document.getElementById('mob-fs-btn')?.addEventListener('click', () => {
+      closeCompactPanel();
+      enterImmersiveFullscreen();
+    });
+    document.getElementById('mob-lang-btn')?.addEventListener('click', () => {
+      if (window.__jianjieI18n && typeof window.__jianjieI18n.toggle === 'function') {
+        window.__jianjieI18n.toggle();
+      }
+    });
+    document.querySelectorAll('.mob-nav-tab[data-mob-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const key = tabBtn.getAttribute('data-mob-tab');
+        if (key) openCompactPanel(key);
+      });
+    });
+
+    // Also allow tapping draw-dock-toggle in compact mode to avoid collapsing the sheet
+    document.getElementById('draw-dock-toggle')?.addEventListener('click', (ev) => {
+      if (isCompactUiActive() && !ev.target.closest('button')) {
+        ev.stopImmediatePropagation();
+      }
+    }, true);
+  }
+
+  function syncResponsiveLayoutMode() {
+    const _rqs = new URLSearchParams(window.location.search);
+    const isEmbedOrOverlay = document.body.classList.contains('shj-embed') ||
+      document.body.classList.contains('shj-overlay-mode') ||
+      _rqs.get('embed') === 'shj' ||
+      _rqs.get('overlay') === '1';
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+    let nextMode = 'desktop';
+    let nextLandscape = false;
+    if (!isEmbedOrOverlay) {
+      if (vw <= 700 && vh > 500) {
+        nextMode = 'phone';
+      } else if (vw <= 960 && vh <= 500) {
+        nextMode = 'phone';
+        nextLandscape = true;
+      } else if (vw <= 1080 || (isCoarse && vw <= 1200)) {
+        nextMode = 'tablet';
+      }
+    }
+
+    const prevMode = _compactLayoutMode;
+    _compactLayoutMode = nextMode;
+    _compactLandscape = nextLandscape;
+
+    const compactNow = (nextMode !== 'desktop');
+    document.body.classList.toggle('is-compact-ui', compactNow);
+    document.body.classList.toggle('compact-mode-phone', nextMode === 'phone');
+    document.body.classList.toggle('compact-mode-tablet', nextMode === 'tablet');
+    document.body.classList.toggle('compact-mode-landscape', nextLandscape);
+
+    if (!compactNow && prevMode !== 'desktop') {
+      closeCompactPanel();
+      hideCompactInfoCard();
+      syncRightDockBodyClass();
+    } else if (compactNow && prevMode === 'desktop') {
+      // Clear any desktop floating inline offsets cleanly while in compact mode
+      for (const id of PARALLEL_DOCK_IDS) {
+        const d = document.getElementById(id);
+        if (d && d.classList.contains('is-floating')) {
+          d.classList.remove('is-floating', 'is-dragging-dock');
+          d.style.left = '';
+          d.style.top = '';
+          d.style.maxHeight = '';
+          d.style.zIndex = '';
+          _narrowFlowFallback = true;
+        }
+      }
+      if (pinnedAst || activeFenyeId || activeZodiacId || activeStarSceneId) {
+        showCompactInfoCard();
+      }
+    }
+    syncCompactDrawTabUi();
+    if (customDrawMode && typeof syncCustomLinesUiList === 'function') {
+      syncCustomLinesUiList();
+    }
+  }
+
+  initCompactSheetChrome();
+  syncResponsiveLayoutMode();
+  window.addEventListener('orientationchange', () => {
+    setTimeout(syncResponsiveLayoutMode, 90);
+    setTimeout(syncResponsiveLayoutMode, 280);
+  });
+
+  // Register lightweight Network-First Service Worker on HTTPS/localhost for iOS Home Screen offline support
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
@@ -13311,6 +14781,19 @@
     document.getElementById('btn-toggle-transparent').classList.toggle('active', isTransparentTheme(th));
     document.body.classList.remove('theme-standard', 'theme-modern', 'theme-paper', 'theme-night', 'theme-transparent-ink', 'theme-transparent-white');
     if (th !== 'traditional') document.body.classList.add('theme-' + th);
+    const metaTheme = document.getElementById('meta-theme-color');
+    if (metaTheme) {
+      const themeColors = {
+        traditional: '#e7e0d6',
+        standard: '#e7e5df',
+        modern: '#e8eae8',
+        paper: '#ffffff',
+        night: '#0e141b',
+        'transparent-ink': '#f3f3f3',
+        'transparent-white': '#161a20'
+      };
+      metaTheme.setAttribute('content', themeColors[th] || '#e7e0d6');
+    }
 
     const isTrans = isTransparentTheme(th);
     const baseLayer = document.getElementById('paper-base-layer');
@@ -13711,6 +15194,10 @@
   });
 
   function setHudInfoHidden(hidden, persist) {
+    if (hidden && typeof isCompactUiActive === 'function' && isCompactUiActive()) {
+      hideCompactInfoCard();
+      return;
+    }
     hudInfoHidden = !!hidden;
     const card = document.getElementById('hud-info');
     if (card) card.classList.toggle('collapsed', hudInfoHidden);
@@ -14360,24 +15847,53 @@
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 4000; canvas.height = 4000;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, 4000, 4000);
-      if (!isTransparentTheme(currentTheme)) {
-        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg-outer').trim() || '#dfd6be';
-        ctx.fillRect(0, 0, 4000, 4000);
-      }
-      ctx.drawImage(img, 0, 0, 4000, 4000);
-      URL.revokeObjectURL(url);
-      canvas.toBlob(b => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(b);
-        a.download = exportFilename('4K.png');
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      }, 'image/png');
+      const startDim = (_isCoarseTouchDev && _minScreenDim <= 640) ? 3200 : 4000;
+      const tryRenderPng = (dim) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = dim; canvas.height = dim;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          if (dim > 2400) { tryRenderPng(2400); return; }
+          URL.revokeObjectURL(url);
+          return;
+        }
+        try {
+          ctx.clearRect(0, 0, dim, dim);
+          if (!isTransparentTheme(currentTheme)) {
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg-outer').trim() || '#dfd6be';
+            ctx.fillRect(0, 0, dim, dim);
+          }
+          ctx.drawImage(img, 0, 0, dim, dim);
+        } catch (_) {
+          canvas.width = 0; canvas.height = 0;
+          if (dim > 2400) { tryRenderPng(2400); return; }
+          if (dim > 1800) { tryRenderPng(1800); return; }
+          URL.revokeObjectURL(url);
+          return;
+        }
+        canvas.toBlob((b) => {
+          canvas.width = 0; canvas.height = 0;
+          if (!b && dim > 2400) {
+            tryRenderPng(2400);
+            return;
+          }
+          if (!b && dim > 1800) {
+            tryRenderPng(1800);
+            return;
+          }
+          URL.revokeObjectURL(url);
+          if (!b) return;
+          const dlUrl = URL.createObjectURL(b);
+          const a = document.createElement('a');
+          a.href = dlUrl;
+          a.download = exportFilename(dim >= 3800 ? '4K.png' : `${dim}px.png`);
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 5000);
+        }, 'image/png');
+      };
+      tryRenderPng(startDim);
     };
+    img.onerror = () => URL.revokeObjectURL(url);
     img.src = url;
   });
 
@@ -14398,6 +15914,12 @@
     });
     const sunkBase = BASE_STAR_COUNT - visibleBaseStarCount;
     const sealEl = document.getElementById('epoch-seal');
+    const mobEpochEl = document.getElementById('mob-epoch-pill');
+    if (mobEpochEl) {
+      mobEpochEl.textContent = (epochYear === 1628)
+        ? '1628 原图'
+        : (epochYear <= 0 ? `前${1 - epochYear}` : `${epochYear}年`);
+    }
     const subEl = document.getElementById('hud-subtitle');
     const orientTxt = (!isMirrored && facingNorthHorizon)
       ? '面北仰视（北下·南上·西左·东右）'
@@ -14681,6 +16203,9 @@
     const btn = document.getElementById('btn-zuishen-demo');
     btn.textContent = '⏸ 暂停演进';
     btn.classList.add('active');
+    if (typeof closeCompactPanel === 'function' && typeof isCompactUiActive === 'function' && isCompactUiActive()) {
+      closeCompactPanel();
+    }
     setEpochYear(epochYear);
     zuiShenRaf = requestAnimationFrame(zuiShenTick);
   }
@@ -15123,6 +16648,9 @@
       hideSavedLinesDisplay();
     } else {
       showSavedLinesDisplay();
+      if (typeof isCompactUiActive === 'function' && isCompactUiActive() && typeof openCompactPanel === 'function') {
+        openCompactPanel('scenes', { forceOpen: true });
+      }
     }
   });
   document.getElementById('chk-show-saved-lines')?.addEventListener('change', (e) => {
@@ -15257,7 +16785,13 @@
       else enterImmersiveFullscreen();
       return;
     }
-    if (!isImmersiveFullscreen) return;
+    if (!isImmersiveFullscreen) {
+      if (e.key === 'Escape' && typeof isCompactUiActive === 'function' && isCompactUiActive() && _activeCompactTab) {
+        e.preventDefault();
+        closeCompactPanel();
+      }
+      return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       if (_fsGuideOpen) setFsGuideOpen(false);
@@ -15736,6 +17270,7 @@
       const targetZoom = (!h.labelKey && (astStarEls.get(h.groupKey) || []).length >= 5) ? 2.8 : 3.6;
       focusOnPoint(h.x, h.y, targetZoom, h.groupKey, h.text, h.rawAst, h.labelKey);
     }
+    if (typeof closeCompactPanelOnPhone === 'function') closeCompactPanelOnPhone();
   }
 
   function syncSearchKbHighlight() {
@@ -16048,6 +17583,7 @@
     document.documentElement.classList.toggle('shj-overlay-html', shjOverlayActive);
     document.body.classList.toggle('shj-overlay-mode', shjOverlayActive);
     document.body.classList.toggle('shj-pass-through', shjOverlayActive && shjPassThrough);
+    if (typeof syncResponsiveLayoutMode === 'function') syncResponsiveLayoutMode();
   }
 
   function postToShjParent(payload) {
@@ -16068,6 +17604,8 @@
       dockEl.classList.add('collapsed');
       if (arrowEl) arrowEl.textContent = '▸';
     }
+  } else if (shjOverlayActive) {
+    syncShjOverlayClasses();
   }
 
   function appendShjJumpButton() {
@@ -17585,6 +19123,8 @@
       if (infoT) infoT.textContent = sc.title;
       if (infoM) infoM.innerHTML = sc.meta;
     }
+    if (typeof showCompactInfoCard === 'function') showCompactInfoCard();
+    if (typeof closeCompactPanelOnPhone === 'function') closeCompactPanelOnPhone();
   }
 
   document.querySelectorAll('[data-starscene]').forEach(elNode => {
@@ -17608,6 +19148,10 @@
   });
   document.getElementById('scene-obs-sync-bar')?.addEventListener('click', (ev) => {
     if (ev.target && ev.target.closest && ev.target.closest('#btn-scene-obs-bind, #scene-obs-select')) return;
+    if (typeof isCompactUiActive === 'function' && isCompactUiActive() && typeof openCompactPanel === 'function') {
+      openCompactPanel('obs', { forceOpen: true });
+      return;
+    }
     if (obsDockEl && obsDockEl.classList.contains('collapsed')) {
       obsDockEl.classList.remove('collapsed');
       if (obsArrowEl) obsArrowEl.textContent = '▾';
@@ -17903,29 +19447,29 @@
     const style = document.createElement('style');
     style.id = 'jj-i18n-style';
     style.textContent = `
-      html[lang="en"] .hud-title h1 { letter-spacing: 0.01em; font-size: 18px; }
-      html[lang="en"] .hud-title .btn,
-      html[lang="en"] .dock-body .btn,
-      html[lang="en"] .draw-dock-body .btn,
-      html[lang="en"] .layers-dock-body .btn,
-      html[lang="en"] .obs-dock-body .btn {
+      html[lang="en"] body:not(.is-compact-ui) .hud-title h1 { letter-spacing: 0.01em; font-size: 18px; }
+      html[lang="en"] body:not(.is-compact-ui) .hud-title .btn,
+      html[lang="en"] body:not(.is-compact-ui) .dock-body .btn,
+      html[lang="en"] body:not(.is-compact-ui) .draw-dock-body .btn,
+      html[lang="en"] body:not(.is-compact-ui) .layers-dock-body .btn,
+      html[lang="en"] body:not(.is-compact-ui) .obs-dock-body .btn {
         font-size: 10.6px;
         line-height: 1.22;
         padding-left: 5px;
         padding-right: 5px;
         letter-spacing: 0;
       }
-      html[lang="en"] .draw-line-bar .btn { font-size: 11px; padding: 3px 7px; }
-      html[lang="en"] .fenye-grid .btn,
-      html[lang="en"] .zodiac-grid .btn,
-      html[lang="en"] .mag-pill-grid .btn {
+      html[lang="en"] body:not(.is-compact-ui) .draw-line-bar .btn { font-size: 11px; padding: 3px 7px; }
+      html[lang="en"] body:not(.is-compact-ui) .fenye-grid .btn,
+      html[lang="en"] body:not(.is-compact-ui) .zodiac-grid .btn,
+      html[lang="en"] body:not(.is-compact-ui) .mag-pill-grid .btn {
         font-size: 10.2px;
         padding: 4px 3px;
       }
       html[lang="en"] .hud-title .seal { font-size: 10.5px; letter-spacing: 0; }
       html[lang="en"] .astro-status-bar b { margin: 0 2px; }
       html[lang="en"] .astro-status-bar .astro-badge { margin-right: 4px; }
-      html[lang="en"] .obs-dock-body .obs-site-grid .btn { padding: 3px 4px; font-size: 10.2px; }
+      html[lang="en"] body:not(.is-compact-ui) .obs-dock-body .obs-site-grid .btn { padding: 3px 4px; font-size: 10.2px; }
       #btn-lang-toggle {
         flex: 0 0 auto !important;
         margin-left: 6px;
@@ -18298,7 +19842,37 @@
     '周年公转': 'Annual',
     '归位': 'Reset',
     '⚙ 引导': '⚙ Guide',
-    '✕ 退出': '✕ Exit'
+    '✕ 退出': '✕ Exit',
+
+    // Responsive Mobile & Tablet UI & Touch Tips
+    '快捷': 'Quick',
+    '控制': 'Controls',
+    '场景': 'Scenes',
+    '图层': 'Layers',
+    '观星点': 'Sites',
+    '连线': 'Draw',
+    '快捷外观与历元': 'Quick Epoch & Theme',
+    '双指捏合 / 双击': 'Pinch / Double-Tap',
+    '自由缩放细节，双击快速放大或复位': 'Pinch to zoom; double-tap to zoom or reset',
+    '单指拖拽': 'One-Finger Drag',
+    '双指旋拧 / 底部旋转键': 'Two-Finger Twist / Rotate',
+    '手动旋转星盘角度': 'Rotate star disc manually',
+    '轻点星盘 / 底部快捷栏': 'Tap Chart / Bottom Bar',
+    '轻点星盘唤出快捷栏 · 点 ⚙ 打开引导': 'Tap chart to wake bar · Tap ⚙ for guide',
+
+    // Manual Draw Status Notes
+    '场景预览中（您原有的自绘连线已受保护）· 修改后可点「存场景」保存为新场景，点「清空」可退回原连线':
+      'Scene preview active (your custom lines are safe) · Tap "Save Scene" to keep edits or "Clear" to restore',
+    '场景预览中（原自绘连线已保护，不覆写本地存档）· 再次点击场景按钮或点「重置」可复原':
+      'Scene preview active (custom lines preserved) · Tap the scene again or "Reset" to restore',
+    '当前未落笔 · 在星盘依次点击不同星体即可连线（右键 / Esc 断笔）':
+      'Ready to draw · Tap stars in order to connect (Right-click / Esc / Break to start a new line)',
+    '点选已暂停 · 已画好的连线在「已设连线 · 星象场景」面板中管理':
+      'Picking paused · Manage drawn lines in Saved Lines & Sky Scenes',
+    '已自动显示全部 1,379 颗星（含五六等暗星与增星），点击任意星体即可连线':
+      'All 1,379 stars revealed (including faint mag 5–6 & suppl.) · Tap any star to connect',
+    '已解除消光遮蔽，当前以 100% 清晰度显示全图 1,379 颗星':
+      'Extinction cleared · Showing all 1,379 stars at 100% clarity'
   };
 
   // ---------------------------------------------------------------------------
@@ -18329,6 +19903,28 @@
     '打开全屏引导与设置（快捷键 H）': 'Open fullscreen guide & settings (Shortcut: H)',
     '退出全屏模式（快捷键 Esc / F）': 'Exit fullscreen mode (Shortcut: Esc / F)',
     '全屏观星快捷栏': 'Fullscreen Quick Control Bar',
+
+    // Responsive Mobile & Tablet UI
+    '快捷': 'Quick',
+    '控制': 'Controls',
+    '场景': 'Scenes',
+    '图层': 'Layers',
+    '观星点': 'Sites',
+    '连线': 'Draw',
+    '快捷外观与历元': 'Quick Epoch & Theme',
+    '搜索星官 / 宿': 'Search Asterisms',
+    '关闭面板': 'Close Panel',
+    '展开 / 收起面板高度': 'Toggle Sheet Height',
+    '全屏观星': 'Fullscreen',
+    '星盘快捷控制': 'Quick Controls',
+    '星盘面板切换': 'Panel Switcher',
+    '双指捏合 / 双击': 'Pinch / Double-Tap',
+    '自由缩放细节，双击快速放大或复位': 'Pinch to zoom; double-tap to zoom or reset',
+    '单指拖拽': 'One-Finger Drag',
+    '双指旋拧 / 底部旋转键': 'Two-Finger Twist / Rotate',
+    '手动旋转星盘角度': 'Rotate star disc manually',
+    '轻点星盘 / 底部快捷栏': 'Tap Chart / Bottom Bar',
+    '轻点星盘唤出快捷栏 · 点 ⚙ 打开引导': 'Tap chart to wake bar · Tap ⚙ for guide',
     '清除': 'Clear',
     '将自由拖动的面板一键归位回默认并列排版': 'Reset all dragged docks to default side-by-side layout',
     '隐藏左上角主标题与快捷控制面板': 'Hide top-left title & quick controls panel',
@@ -18616,6 +20212,8 @@
       .replace(/公元(\d+)年/g, '$1 CE')
       .replace(/前(\d+)年\s*岁差修正/g, '$1 BCE Precession')
       .replace(/(\d+)年\s*岁差修正/g, '$1 CE Precession')
+      .replace(/^前(\d+)$/g, '$1 BCE')
+      .replace(/^(\d+)年$/g, '$1 CE')
       .replace(/1:1\s*原图历元/g, '1:1 Original 1628 Epoch');
   }
 
@@ -18868,7 +20466,7 @@
   function isInsideProtectedCanvas(node) {
     let cur = node.nodeType === 1 ? node : node.parentElement;
     while (cur) {
-      if (cur.id === 'chart-svg' || cur.id === 'nav-compass-svg' || cur.id === 'btn-lang-toggle') {
+      if (cur.id === 'chart-svg' || cur.id === 'nav-compass-svg' || cur.id === 'btn-lang-toggle' || cur.id === 'mob-lang-btn') {
         return true;
       }
       if (SKIP_TAGS.has(cur.tagName)) return true;
@@ -18952,6 +20550,7 @@
               n.id === 'chart-svg' ||
               n.id === 'nav-compass-svg' ||
               n.id === 'btn-lang-toggle' ||
+              n.id === 'mob-lang-btn' ||
               SKIP_TAGS.has(n.tagName)
             ) {
               return NodeFilter.FILTER_REJECT;
@@ -18998,6 +20597,12 @@
       toggleBtn.textContent = next === 'en' ? '中文' : 'EN';
       toggleBtn.title = next === 'en' ? '切换为简体中文界面' : 'Switch UI to English';
       toggleBtn.classList.toggle('active', next === 'en');
+    }
+    const mobLangBtn = document.getElementById('mob-lang-btn');
+    if (mobLangBtn) {
+      mobLangBtn.textContent = next === 'en' ? '中文' : 'EN';
+      mobLangBtn.title = next === 'en' ? '切换为简体中文界面' : 'Switch UI to English';
+      mobLangBtn.classList.toggle('active', next === 'en');
     }
 
     applyTree(document.body, next);

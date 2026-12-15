@@ -24,17 +24,19 @@
 - **28,000-Year Precession Engine**: Vondrák (2011) precession (`26,000 BCE – 2026 CE`) + Hipparcos 3D proper motion, including animated *Zui–Shen Inversion* (`觜参易位`).
 - **Celestial Motion & Immersive Fullscreen**: Annual revolution (`5d/s` default), diurnal rotation, custom lat/lon horizons, twilight/heliacal visibility, plus Fullscreen Mode (`F`) & interactive guide (`H`).
 - **Custom Star-Pattern Workbench**: Toggleable Jiuzhou Fenye, Four Symbols & Western Zodiac overlays, manual star-connecting, collective/per-line custom styling (color palette, width, glow), built-in Azure Dragon scene, and JSON import/export.
-- **Zero-Dependency Bilingual Single File**: Built-in `EN / 中文` switcher (`?lang=en`), 5 themes + transparent overlay modes (with Night text opacity), and SVG / 4K PNG export—runs offline from a single `index.html`.
+- **Responsive Single-File Bilingual Workbench**: Built-in `EN / 中文` switcher (`?lang=en`), 5 themes + transparent overlay modes (with Night text opacity), and SVG / 4K PNG export; automatically adapts across desktop, tablet side-drawers, and phone bottom sheets with pinch-zoom, two-finger twist-rotate, and double-tap zoom.
 
 ---
 
 #### Quick Start
 
-Open `index.html` directly in any modern browser to run offline, or serve locally:
+- **Desktop / Android**: Open `index.html` directly in any modern browser to run offline, or serve locally:
 
 ```bash
 python3 -m http.server 8000
 ```
+
+- **iPhone / iPad (iOS / iPadOS)**: Because iOS Files opens downloaded `.html` files in QuickLook with JavaScript disabled, please open the live demo in **Safari** ([English](https://mddchooned.github.io/jianjie-star-chart/?lang=en) / [简体中文](https://mddchooned.github.io/jianjie-star-chart/)), tap **Share** → **Add to Home Screen**, and launch from the Home Screen icon for a full-screen standalone experience with built-in offline caching.
 
 ---
 

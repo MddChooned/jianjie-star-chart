@@ -1,5 +1,5 @@
 /* Jianjie Star Chart — Network-First Offline Service Worker (AGPL-3.0) */
-const CACHE_NAME = 'jianjie-star-chart-v1';
+const CACHE_NAME = 'jianjie-star-chart-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -1395,7 +1395,7 @@
         padding: 8px 12px;
         border-bottom: 1px solid var(--ui-border);
         cursor: pointer;
-        font-size: 14.5px;
+        font-size: 13px;
         font-weight: 600;
         gap: 10px;
         flex-shrink: 0;
@@ -1543,7 +1543,7 @@
         padding: 9px 12px;
         border-bottom: 1px solid var(--ui-border);
         cursor: pointer;
-        font-size: 14.5px;
+        font-size: 13px;
         font-weight: 600;
         gap: 8px;
         flex-shrink: 0;
@@ -1658,7 +1658,7 @@
 
     .dock-tab-pane > .ctrl-group:first-child > label.group-lbl:first-child,
       .dock-tab-pane > .dock-embedded-slot:empty + .ctrl-group > label.group-lbl:first-child {
-        margin-top: 0;
+        margin-top: calc(1em - 8px);
       }
 
     .dock-tab-pane > .ctrl-group + .ctrl-group > label.group-lbl:first-child,
@@ -1693,7 +1693,7 @@
         --panel-pad-x: 12px;
         position: relative;
         z-index: 1;
-        padding: 10px var(--panel-pad-x) 14px;
+        padding: 8px var(--panel-pad-x) 14px;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -1717,12 +1717,12 @@
         flex-wrap: nowrap;
         gap: 6px;
         min-height: 0;
-        font-size: 13.5px;
+        font-size: 12px;
         font-weight: 600;
         color: var(--ui-text);
         margin-bottom: 1em;
-        letter-spacing: 0.015em;
-        line-height: 1.25;
+        letter-spacing: normal;
+        line-height: 1.3;
       }
 
     .ctrl-group label.group-lbl:has(+ .slider-row),
@@ -1750,8 +1750,8 @@
       .draw-dock-body label.group-lbl > span:last-child:not(:first-child),
       .twilight-dock-body label.group-lbl > span:last-child:not(:first-child) {
         flex: 0 0 auto;
-        font-size: 11.5px;
-        font-weight: 500;
+        font-size: 11px;
+        font-weight: 400;
         color: var(--ui-muted);
       }
 
@@ -2105,10 +2105,10 @@
         display: flex;
         align-items: center;
         min-height: 0;
-        font-size: 13.5px;
+        font-size: 12px;
         font-weight: 600;
-        letter-spacing: 0.015em;
-        line-height: 1.25;
+        letter-spacing: normal;
+        line-height: 1.3;
         color: var(--ui-text);
         margin: 1em 0 1em;
       }
@@ -2256,9 +2256,9 @@
         min-height: 0;
         padding: 0 3px;
         margin-bottom: 1em;
-        font-size: 13.5px;
+        font-size: 12px;
         font-weight: 600;
-        line-height: 1.25;
+        line-height: 1.3;
         color: var(--ui-text);
         cursor: pointer;
         user-select: none;
@@ -3713,7 +3713,7 @@
       }
 
     .compact-sheet-hdr-title {
-        font-size: 15.5px;
+        font-size: 13.5px;
         font-weight: 600;
         color: var(--ui-text);
       }
@@ -4074,6 +4074,7 @@
         border-bottom: 1px solid var(--ui-btn-hover);
         border-bottom-color: color-mix(in srgb, var(--ui-text) 14%, transparent);
         font-size: 12px;
+        font-weight: 600;
         gap: 6px;
       }
 
@@ -4742,13 +4743,15 @@
       body.is-compact-ui.compact-mode-landscape #hud-title.compact-panel-open .compact-title-sheet-hdr {
         min-height: 32px;
         padding: 4px 14px;
-        font-size: 13.5px;
+        font-size: 13px;
+        font-weight: 600;
       }
 
     body.is-compact-ui.compact-mode-landscape .compact-panel-open label.group-lbl,
       body.is-compact-ui.compact-mode-landscape .compact-panel-open .scene-tree-hdr,
       body.is-compact-ui.compact-mode-landscape .compact-panel-open .layer-sec-hdr {
-        font-size: 13px;
+        font-size: 12px;
+        font-weight: 600;
         margin-bottom: 1em;
       }
 
@@ -4758,7 +4761,7 @@
 
     body.is-compact-ui.compact-mode-landscape .compact-panel-open .dock-tab-pane > .ctrl-group:first-child > label.group-lbl:first-child,
       body.is-compact-ui.compact-mode-landscape .compact-panel-open .dock-tab-pane > .dock-embedded-slot:empty + .ctrl-group > label.group-lbl:first-child {
-        margin-top: calc(1em - 11px);
+        margin-top: calc(1em - 8px);
       }
 
     body.is-compact-ui.compact-mode-landscape .compact-panel-open .compact-sheet-btn {
@@ -4833,7 +4836,7 @@
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
-        padding: 11px var(--panel-pad-x) 34px;
+        padding: 8px var(--panel-pad-x) 34px;
         gap: 10px;
       }
 
@@ -4849,19 +4852,20 @@
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
-        padding: 15px var(--panel-pad-x) 34px;
+        padding: 12px var(--panel-pad-x) 34px;
       }
 
-    /* Phone Portrait Generous Vertical Section Rhythm (1em above & 1em below headings, pure borderless whitespace) */
+    /* Phone Portrait Generous Vertical Section Rhythm (1em above & 1em below headings, 12px Semibold matching card headers) */
       body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open label.group-lbl,
       body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open .scene-tree-hdr,
       body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open .layer-sec-hdr {
-        font-size: 14.5px;
+        font-size: 12px;
+        font-weight: 600;
         margin-bottom: 1em;
       }
 
     body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open label.group-lbl > span:last-child:not(:first-child) {
-        font-size: 12px;
+        font-size: 11px;
       }
 
     body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open label.group-lbl:has(+ .slider-row) {
@@ -4870,7 +4874,7 @@
 
     body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open .dock-tab-pane > .ctrl-group:first-child > label.group-lbl:first-child,
       body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open .dock-tab-pane > .dock-embedded-slot:empty + .ctrl-group > label.group-lbl:first-child {
-        margin-top: 0;
+        margin-top: calc(1em - 8px);
       }
 
     body.is-compact-ui.compact-mode-phone:not(.compact-mode-landscape) .compact-panel-open .dock-sticky-search label.group-lbl {
@@ -4985,7 +4989,7 @@
         padding: 6px 34px 7px;
         min-height: 36px;
         border-bottom: 1px solid var(--ui-border-soft);
-        font-size: 15.5px;
+        font-size: 13.5px;
         font-weight: 600;
         position: relative;
         flex-wrap: wrap;
@@ -5162,7 +5166,8 @@
       body.is-compact-ui.compact-mode-tablet #hud-title.compact-panel-open .compact-title-sheet-hdr {
         min-height: 34px;
         padding: 6px 16px;
-        font-size: 15px;
+        font-size: 13px;
+        font-weight: 600;
       }
 
     body.is-compact-ui.compact-mode-tablet #hud-dock.compact-panel-open .dock-sticky-search {
@@ -5199,7 +5204,8 @@
     body.is-compact-ui.compact-mode-tablet .compact-panel-open label.group-lbl,
       body.is-compact-ui.compact-mode-tablet .compact-panel-open .scene-tree-hdr,
       body.is-compact-ui.compact-mode-tablet .compact-panel-open .layer-sec-hdr {
-        font-size: 14px;
+        font-size: 12px;
+        font-weight: 600;
         margin-bottom: 1em;
       }
 
@@ -5209,7 +5215,7 @@
 
     body.is-compact-ui.compact-mode-tablet .compact-panel-open .dock-tab-pane > .ctrl-group:first-child > label.group-lbl:first-child,
       body.is-compact-ui.compact-mode-tablet .compact-panel-open .dock-tab-pane > .dock-embedded-slot:empty + .ctrl-group > label.group-lbl:first-child {
-        margin-top: calc(1em - 13px);
+        margin-top: calc(1em - 9px);
       }
 
     body.is-compact-ui.compact-mode-tablet .compact-panel-open .dock-sticky-search label.group-lbl {

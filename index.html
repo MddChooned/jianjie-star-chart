@@ -1073,36 +1073,13 @@
       }
 
     /* =========================================================================
-         WUQI JINGTIAN & FIVE PLANETS LINKED MODULE STYLES
+         FIVE GREAT PLANETS ECLIPTIC MODULE STYLES
          ========================================================================= */
       .wuqi-astro-sym {
         font-family: "Apple Symbols", Menlo, "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", sans-serif;
         font-weight: normal;
         font-variant-emoji: text;
         line-height: 1;
-      }
-
-    .wuqi-hit { cursor: pointer; }
-
-    .wuqi-chord-label {
-        font-family: var(--font-serif);
-        font-weight: 600;
-        paint-order: stroke;
-        stroke: var(--paper);
-        stroke-width: 6.5px;
-        stroke-linejoin: round;
-        stroke-linecap: round;
-        pointer-events: none;
-      }
-
-    .wuqi-gate-label {
-        font-family: var(--font-serif);
-        font-weight: 700;
-        paint-order: stroke;
-        stroke: var(--paper);
-        stroke-width: 5.5px;
-        stroke-linejoin: round;
-        pointer-events: none;
       }
 
     .wuqi-planet-label {
@@ -1115,15 +1092,11 @@
         pointer-events: none;
       }
 
-    body.theme-transparent-ink .wuqi-chord-label,
-      body.theme-transparent-ink .wuqi-gate-label,
-      body.theme-transparent-ink .wuqi-planet-label {
+    body.theme-transparent-ink .wuqi-planet-label {
         stroke: rgba(248, 243, 230, 0.92);
       }
 
-    body.theme-transparent-white .wuqi-chord-label,
-      body.theme-transparent-white .wuqi-gate-label,
-      body.theme-transparent-white .wuqi-planet-label {
+    body.theme-transparent-white .wuqi-planet-label {
         stroke: rgba(10, 14, 22, 0.92);
       }
   }
@@ -3741,38 +3714,6 @@
         .compact-sheet-btn:hover { background: var(--ui-hover); color: var(--ui-text); }
       }
 
-    .wuqi-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 4px;
-        margin-bottom: 5px;
-      }
-
-    .wuqi-grid .btn {
-        padding: 4px 2px;
-        font-size: 11px;
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1px;
-        line-height: 1.2;
-        min-width: 0;
-      }
-
-    .wuqi-qi-hdr {
-        font-family: var(--font-serif);
-        font-size: 11.5px;
-        font-weight: 700;
-        line-height: 1.2;
-      }
-
-    .wuqi-qi-sub {
-        font-size: 9.8px;
-        opacity: 0.84;
-        line-height: 1.15;
-      }
-
     .wuqi-planet-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5147,8 +5088,7 @@
 
     body.is-compact-ui .compact-panel-open .fenye-grid .btn,
       body.is-compact-ui .compact-panel-open .zodiac-grid .btn,
-      body.is-compact-ui .compact-panel-open .mag-pill-grid .btn,
-      body.is-compact-ui .compact-panel-open .wuqi-grid .btn {
+      body.is-compact-ui .compact-panel-open .mag-pill-grid .btn {
         min-height: 28px;
         font-size: 11px;
         padding: 4px 3px;
@@ -5231,7 +5171,6 @@
     body.is-compact-ui.compact-mode-tablet .compact-panel-open .fenye-grid .btn,
       body.is-compact-ui.compact-mode-tablet .compact-panel-open .zodiac-grid .btn,
       body.is-compact-ui.compact-mode-tablet .compact-panel-open .mag-pill-grid .btn,
-      body.is-compact-ui.compact-mode-tablet .compact-panel-open .wuqi-grid .btn,
       body.is-compact-ui.compact-mode-tablet .compact-panel-open .wuqi-planet-grid .btn {
         min-height: 26px;
         font-size: 10.8px;
@@ -5648,9 +5587,6 @@
         <g id="sky-clipped-group" clip-path="url(#sky-clip)">
           <!-- Layer 1.8: Fenye Sky Sector Overlay (天球九州分野扇区晕染与高亮) -->
           <g id="layer-fenye-sectors"></g>
-
-          <!-- Layer 1.85: Wuqi Jingtian Five-Qi Sky Bands & Chords (五气经天·随岁差锚定真星宿) -->
-          <g id="layer-wuqi-qi"></g>
 
           <!-- Layer 2: Coordinate Grid (28宿经线, 恒显圈, 赤道, 黄道, 东侧去极度标尺) -->
           <g id="layer-grid"></g>
@@ -6184,14 +6120,7 @@
     </div>
 
     <div class="ctrl-group" id="wuqi-ctrl-group">
-      <label class="group-lbl"><span>五气经天 × 五星黄道（《素问》五运联动）</span></label>
-      <div class="btn-row" style="margin-bottom:5px;">
-        <button class="btn" data-wuqimode="real" title="锚定当前历元 28 宿真实距星（随 Vondrák 岁差滑块实时演进）">实宿岁差</button>
-        <button class="btn" data-wuqimode="palace" title="锚定外环十二次（palaces_12）标准十干交界（戌0°/己180°/甲240°等）">十二次定盘</button>
-        <button class="btn active" data-wuqimode="off">隐藏</button>
-        <button class="btn active" id="btn-wuqi-ribbon" style="flex:0 0 auto;" title="切换云气宽带 / 仅中轴弦线">云气带</button>
-      </div>
-      <div class="wuqi-grid" id="wuqi-btn-grid"></div>
+      <label class="group-lbl"><span>五星黄道轨迹（水金火木土真实星历）</span></label>
       <div class="wuqi-planet-grid" id="wuqi-planet-grid">
         <button class="btn active" data-wplanet="none">关闭轨迹</button>
         <button class="btn" data-wplanet="all5" title="同时在真实黄道上演示水金火木土五星运行">五星同屏</button>
@@ -7700,7 +7629,6 @@
     if (fenyeMode === 'off') setFenyeMode('ring');
     clearHighlight();
     if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
     activeFenyeId = fy.id;
     renderFenye();
 
@@ -7748,15 +7676,9 @@
   }
 
   // =========================================================================
-  // 2C. WUQI JINGTIAN (《素问》五气经天) & FIVE GREAT PLANETS REAL ECLIPTIC ENGINE
-  //     - Links directly to activeSortedRays (28 determinative stars + Vondrák 2011 precession)
-  //       and palaces_12 (十二次标准十干节点)
+  // 2C. FIVE GREAT PLANETS REAL ECLIPTIC ENGINE (J2000 3D Keplerian + Vondrák Precession)
   //     - Projects 3D J2000 Keplerian orbits of ☿ ♀ ♂ ♃ ♄ through activeJ2000M onto real sky (RA, Dec)
   // =========================================================================
-  let wuqiMode = 'off';               // 'off' (默认隐藏) | 'real' (实宿岁差) | 'palace' (十二次定盘)
-  let wuqiShowRibbon = true;          // true = 云气宽带+中轴弦 | false = 仅中轴弦
-  let activeWuqiId = null;            // null | 'earth' | 'metal' | 'water' | 'wood' | 'fire'
-  let hoveredWuqiId = null;
   let wuqiPlanetMode = 'none';        // 'none' | 'all5' | 'venus' | 'jupiter' | 'saturn' | 'mars' | 'mercury' | 'jupsat'
   let wuqiPlanetStyle = 'ecliptic';   // 'ecliptic' | 'rosette' | 'both'
   let wuqiPlanetTrail = 'full';       // 'full' (全程轨) | 'tail' (短尾迹) | 'none' (仅星体)
@@ -7777,55 +7699,6 @@
   let wuqiTrajCacheEpoch = null;
   let wuqiTrajCache = {};
 
-  const WUQI_ORDER = ['earth', 'metal', 'water', 'wood', 'fire'];
-  const WUQI_DEFS = {
-    earth: {
-      id: 'earth', name: '黅天之气', qiShort: '黅天', shortName: '黅天·甲己土', btnLabel: '甲己土',
-      colorZh: '黄', elementZh: '土运', stems: '甲己化土', stemPair: ['甲', '己'],
-      pairA: ['心', '尾'], pairB: ['轸', '角'],
-      palaceRaA: 240.0, palaceRaB: 180.0,
-      planetKey: 'saturn', planetZh: '镇星', planetMod: '土星', glyph: '♄', labelT: 0.50, paperDash: 'none',
-      suwen: '“黅天之气，经于心尾己分……所谓戊己分者，奎壁角轸，则天地之门户也。”',
-      qijiao: '《素问·气交变大论》：“岁土太过，雨湿流行，肾水受邪……上应镇星。”'
-    },
-    metal: {
-      id: 'metal', name: '素天之气', qiShort: '素天', shortName: '素天·乙庚金', btnLabel: '乙庚金',
-      colorZh: '白', elementZh: '金运', stems: '乙庚化金', stemPair: ['乙', '庚'],
-      pairA: ['亢', '氐'], pairB: ['昴', '毕'],
-      palaceRaA: 210.0, palaceRaB: 60.0,
-      planetKey: 'venus', planetZh: '太白星', planetMod: '金星', glyph: '♀', labelT: 0.36, paperDash: '12,6',
-      suwen: '“素天之气，经于亢氐昴毕。”',
-      qijiao: '《素问·气交变大论》：“岁金太过，燥气流行，肝木受邪……上应太白星。”'
-    },
-    water: {
-      id: 'water', name: '玄天之气', qiShort: '玄天', shortName: '玄天·丙辛水', btnLabel: '丙辛水',
-      colorZh: '黑', elementZh: '水运', stems: '丙辛化水', stemPair: ['丙', '辛'],
-      pairA: ['张', '翼'], pairB: ['娄', '胃'],
-      palaceRaA: 150.0, palaceRaB: 30.0,
-      planetKey: 'mercury', planetZh: '辰星', planetMod: '水星', glyph: '☿', labelT: 0.57, paperDash: '6,5',
-      suwen: '“玄天之气，经于张翼娄胃。”',
-      qijiao: '《素问·气交变大论》：“岁水太过，寒气流行，邪害心火……上应辰星。”'
-    },
-    wood: {
-      id: 'wood', name: '苍天之气', qiShort: '苍天', shortName: '苍天·丁壬木', btnLabel: '丁壬木',
-      colorZh: '青', elementZh: '木运', stems: '丁壬化木', stemPair: ['丁', '壬'],
-      pairA: ['鬼', '柳'], pairB: ['危', '室'],
-      palaceRaA: 120.0, palaceRaB: 330.0,
-      planetKey: 'jupiter', planetZh: '岁星', planetMod: '木星', glyph: '♃', labelT: 0.62, paperDash: '14,5,3,5',
-      suwen: '“苍天之气，经于危室柳鬼。”',
-      qijiao: '《素问·气交变大论》：“岁木太过，风气流行，脾土受邪……上应岁星。”'
-    },
-    fire: {
-      id: 'fire', name: '丹天之气', qiShort: '丹天', shortName: '丹天·戊癸火', btnLabel: '戊癸火',
-      colorZh: '赤', elementZh: '火运', stems: '戊癸化火', stemPair: ['戊', '癸'],
-      pairA: ['壁', '奎'], pairB: ['牛', '女'],
-      palaceRaA: 0.0, palaceRaB: 300.0,
-      planetKey: 'mars', planetZh: '荧惑星', planetMod: '火星', glyph: '♂', labelT: 0.50, paperDash: '3,4',
-      suwen: '“丹天之气，经于牛女戊分……所谓戊己分者，奎壁角轸，则天地之门户也。”',
-      qijiao: '《素问·气交变大论》：“岁火太过，炎暑流行，金肺受邪……上应荧惑星。”'
-    }
-  };
-
   // J2000 3D Keplerian Orbital Elements (Standish/JPL) for Earth + Five Great Planets
   const KEPLER_BODIES = {
     earth:   { a: 1.00000, e: 0.01671, inc: 0.000, O: 0.000,   varpi: 102.937, L0: 100.464, T: 1.0000174 },
@@ -7844,318 +7717,40 @@
     if (isPaper) {
       return {
         isDark: false, isPaper: true,
-        gate: '#111111', retro: '#111111', earthOrig: '#111111',
+        retro: '#111111', earthOrig: '#111111',
         qi: {
-          earth: { stroke: '#111111', fillA: 'rgba(17,17,17,0.12)', fillB: 'rgba(17,17,17,0.02)', rim: '#111111', badgeBg: '#111111', badgeTx: '#ffffff' },
-          metal: { stroke: '#333333', fillA: 'rgba(17,17,17,0.09)', fillB: 'rgba(17,17,17,0.02)', rim: '#333333', badgeBg: '#262626', badgeTx: '#ffffff' },
-          water: { stroke: '#111111', fillA: 'rgba(17,17,17,0.10)', fillB: 'rgba(17,17,17,0.02)', rim: '#111111', badgeBg: '#111111', badgeTx: '#ffffff' },
-          wood:  { stroke: '#262626', fillA: 'rgba(17,17,17,0.10)', fillB: 'rgba(17,17,17,0.02)', rim: '#262626', badgeBg: '#262626', badgeTx: '#ffffff' },
-          fire:  { stroke: '#111111', fillA: 'rgba(17,17,17,0.12)', fillB: 'rgba(17,17,17,0.02)', rim: '#111111', badgeBg: '#111111', badgeTx: '#ffffff' }
+          earth: { stroke: '#111111', fillB: 'rgba(17,17,17,0.02)', badgeBg: '#111111', badgeTx: '#ffffff' },
+          metal: { stroke: '#333333', fillB: 'rgba(17,17,17,0.02)', badgeBg: '#262626', badgeTx: '#ffffff' },
+          water: { stroke: '#111111', fillB: 'rgba(17,17,17,0.02)', badgeBg: '#111111', badgeTx: '#ffffff' },
+          wood:  { stroke: '#262626', fillB: 'rgba(17,17,17,0.02)', badgeBg: '#262626', badgeTx: '#ffffff' },
+          fire:  { stroke: '#111111', fillB: 'rgba(17,17,17,0.02)', badgeBg: '#111111', badgeTx: '#ffffff' }
         }
       };
     }
     if (isDark) {
       return {
         isDark: true, isPaper: false,
-        gate: '#e6c88a', retro: '#fb7185', earthOrig: '#e2e8f0',
+        retro: '#fb7185', earthOrig: '#e2e8f0',
         qi: {
-          earth: { stroke: '#d8b882', fillA: 'rgba(216,184,130,0.20)', fillB: 'rgba(216,184,130,0.035)', rim: '#d8b882', badgeBg: '#362912', badgeTx: '#f8e4bc' },
-          metal: { stroke: '#d5dde6', fillA: 'rgba(213,221,230,0.18)', fillB: 'rgba(213,221,230,0.03)',  rim: '#d5dde6', badgeBg: '#26303d', badgeTx: '#f1f5f9' },
-          water: { stroke: '#7aa8de', fillA: 'rgba(122,168,222,0.20)', fillB: 'rgba(122,168,222,0.035)', rim: '#7aa8de', badgeBg: '#172940', badgeTx: '#cfe3fc' },
-          wood:  { stroke: '#5cc29b', fillA: 'rgba(92,194,155,0.20)',  fillB: 'rgba(92,194,155,0.035)',  rim: '#5cc29b', badgeBg: '#113629', badgeTx: '#bcf2dc' },
-          fire:  { stroke: '#e8756a', fillA: 'rgba(232,117,106,0.21)', fillB: 'rgba(232,117,106,0.035)', rim: '#e8756a', badgeBg: '#421916', badgeTx: '#fcd5d1' }
+          earth: { stroke: '#d8b882', fillB: 'rgba(216,184,130,0.035)', badgeBg: '#362912', badgeTx: '#f8e4bc' },
+          metal: { stroke: '#d5dde6', fillB: 'rgba(213,221,230,0.03)',  badgeBg: '#26303d', badgeTx: '#f1f5f9' },
+          water: { stroke: '#7aa8de', fillB: 'rgba(122,168,222,0.035)', badgeBg: '#172940', badgeTx: '#cfe3fc' },
+          wood:  { stroke: '#5cc29b', fillB: 'rgba(92,194,155,0.035)',  badgeBg: '#113629', badgeTx: '#bcf2dc' },
+          fire:  { stroke: '#e8756a', fillB: 'rgba(232,117,106,0.035)', badgeBg: '#421916', badgeTx: '#fcd5d1' }
         }
       };
     }
     return {
       isDark: false, isPaper: false,
-      gate: '#8f6133', retro: '#b33b2e', earthOrig: '#272525',
+      retro: '#b33b2e', earthOrig: '#272525',
       qi: {
-        earth: { stroke: '#9b7228', fillA: 'rgba(155,114,40,0.16)', fillB: 'rgba(155,114,40,0.025)', rim: '#9b7228', badgeBg: '#efe4c8', badgeTx: '#63450f' },
-        metal: { stroke: '#5a6875', fillA: 'rgba(90,104,117,0.15)', fillB: 'rgba(90,104,117,0.022)', rim: '#5a6875', badgeBg: '#e4e8ec', badgeTx: '#2f3a45' },
-        water: { stroke: '#2c4c76', fillA: 'rgba(44,76,118,0.15)',  fillB: 'rgba(44,76,118,0.025)',  rim: '#2c4c76', badgeBg: '#d8e3f0', badgeTx: '#1a3354' },
-        wood:  { stroke: '#2c6d54', fillA: 'rgba(44,109,84,0.16)',  fillB: 'rgba(44,109,84,0.025)',  rim: '#2c6d54', badgeBg: '#d5ebe1', badgeTx: '#184835' },
-        fire:  { stroke: '#a63a30', fillA: 'rgba(166,58,48,0.16)',  fillB: 'rgba(166,58,48,0.025)',  rim: '#a63a30', badgeBg: '#f3d8d4', badgeTx: '#75221a' }
+        earth: { stroke: '#9b7228', fillB: 'rgba(155,114,40,0.025)', badgeBg: '#efe4c8', badgeTx: '#63450f' },
+        metal: { stroke: '#5a6875', fillB: 'rgba(90,104,117,0.022)', badgeBg: '#e4e8ec', badgeTx: '#2f3a45' },
+        water: { stroke: '#2c4c76', fillB: 'rgba(44,76,118,0.025)',  badgeBg: '#d8e3f0', badgeTx: '#1a3354' },
+        wood:  { stroke: '#2c6d54', fillB: 'rgba(44,109,84,0.025)',  badgeBg: '#d5ebe1', badgeTx: '#184835' },
+        fire:  { stroke: '#a63a30', fillB: 'rgba(166,58,48,0.025)',  badgeBg: '#f3d8d4', badgeTx: '#75221a' }
       }
     };
-  }
-
-  function resolveWuqiArc(pair, palaceRa, mode) {
-    if (mode === 'palace') {
-      const half = 11.0;
-      const ra1 = (palaceRa - half + 360) % 360;
-      return { ra1, raMid: (palaceRa + 360) % 360, ra2: (palaceRa + half + 360) % 360, span: half * 2 };
-    }
-    const list = (activeSortedRays && activeSortedRays.length === 28) ? activeSortedRays : [];
-    const r1 = list.find(x => x.m === pair[0]);
-    const r2 = list.find(x => x.m === pair[1]);
-    if (!r1 || !r2) {
-      const half = 11.0;
-      return { ra1: (palaceRa - half + 360) % 360, raMid: palaceRa, ra2: (palaceRa + half + 360) % 360, span: 22 };
-    }
-    const span1 = r1.span_deg;
-    const span2 = r2.span_deg;
-    const ra1 = r1.ra_start;
-    const raMid = (ra1 + span1) % 360;
-    const span = span1 + span2;
-    const ra2 = (ra1 + span) % 360;
-    return { ra1, raMid, ra2, span };
-  }
-
-  function renderWuqiQi() {
-    const g = document.getElementById('layer-wuqi-qi');
-    if (!g) return;
-    g.innerHTML = '';
-
-    const chk = document.getElementById('chk-wuqi');
-    if (chk) chk.checked = (wuqiMode !== 'off');
-    if (typeof syncDockTabIndicators === 'function') syncDockTabIndicators();
-    document.querySelectorAll('[data-wuqimode]').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-wuqimode') === wuqiMode);
-    });
-    const ribBtn = document.getElementById('btn-wuqi-ribbon');
-    if (ribBtn) {
-      ribBtn.classList.toggle('active', wuqiShowRibbon);
-      ribBtn.textContent = wuqiShowRibbon ? '云气带' : '仅弦线';
-    }
-    document.querySelectorAll('#wuqi-btn-grid .btn').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-wuqiid') === activeWuqiId);
-    });
-
-    if (wuqiMode === 'off') {
-      _uprightTextCache = null;
-      if (!inRenderAll && !wuqiPlanetPlaying) scheduleDiscBake(40);
-      return;
-    }
-
-    const pal = getWuqiThemePalette();
-    const defs = el('defs', {}, g);
-    const focusId = hoveredWuqiId || activeWuqiId;
-    const planetActive = (wuqiPlanetMode !== 'none');
-    const R = G.R_sky - 2.0;
-    const sw = isMirrored ? 0 : 1;
-
-    // 1. Celestial Gate Axis: 天门 (戊分·壁奎) ↔ 地户 (己分·轸角)
-    const gateTian = resolveWuqiArc(['壁', '奎'], 0.0, wuqiMode);
-    const gateDi = resolveWuqiArc(['轸', '角'], 180.0, wuqiMode);
-    const [gx1, gy1] = polarRA(gateTian.raMid, R);
-    const [gx2, gy2] = polarRA(gateDi.raMid, R);
-    el('line', {
-      x1: gx1.toFixed(1), y1: gy1.toFixed(1), x2: gx2.toFixed(1), y2: gy2.toFixed(1),
-      stroke: pal.gate, 'stroke-width': 1.4, 'stroke-dasharray': '9,7',
-      opacity: planetActive ? 0.25 : (focusId ? 0.35 : 0.62), 'pointer-events': 'none'
-    }, g);
-
-    const _lb = G.legend_box;
-    const [_ldx, _ldy] = (typeof getLegendShift === 'function') ? getLegendShift(epochYear) : [0, 0];
-    const _lbW = _lb.x1 - _lb.x0;
-    const _lbX0 = isMirrored ? -(_lb.x1 + _ldx) : (_lb.x0 + _ldx);
-    const _lbX1 = _lbX0 + _lbW;
-    const _lbY0 = _lb.y0 + _ldy;
-    const _lbY1 = _lb.y1 + _ldy;
-    const _lbCx = (_lbX0 + _lbX1) * 0.5;
-    const _legendVisible = (document.getElementById('layer-legend')?.style.display !== 'none');
-
-    [
-      { ra: gateTian.raMid, text: '天门·戊分' },
-      { ra: gateDi.raMid,   text: '地户·己分' }
-    ].forEach(gt => {
-      let [lx, ly] = polarRA(gt.ra, R - 46);
-      // Avoid touching or colliding with the Magnitude Legend Box (星等图例) at any epoch/orientation
-      if (_legendVisible && lx >= _lbX0 - 76 && lx <= _lbX1 + 76 && ly >= _lbY0 - 28 && ly <= _lbY1 + 36) {
-        const probePlus = polarRA((gt.ra + 8 + 360) % 360, R - 46);
-        const probeMinus = polarRA((gt.ra - 8 + 360) % 360, R - 46);
-        const dir = Math.abs(probePlus[0] - _lbCx) >= Math.abs(probeMinus[0] - _lbCx) ? 1 : -1;
-        for (const degOff of [7.5, 10.5, 13.5]) {
-          const cand = polarRA((gt.ra + dir * degOff + 360) % 360, R - 46);
-          if (cand[0] < _lbX0 - 76 || cand[0] > _lbX1 + 76 || cand[1] < _lbY0 - 28 || cand[1] > _lbY1 + 36) {
-            [lx, ly] = cand;
-            break;
-          }
-        }
-      }
-      const gg = el('g', {
-        class: 'upright-disc-text',
-        'data-ux': lx.toFixed(1), 'data-uy': ly.toFixed(1), 'data-baserot': '0',
-        opacity: planetActive ? 0.55 : 0.92
-      }, g);
-      const t = el('text', {
-        x: lx.toFixed(1), y: ly.toFixed(1),
-        fill: pal.gate, 'font-size': '22', 'text-anchor': 'middle', 'dominant-baseline': 'central',
-        class: 'wuqi-gate-label'
-      }, gg);
-      t.textContent = gt.text;
-    });
-
-    // 2. Render All Five Qi Bands, Rim Highlight Arcs, Axis Chords & Upright Labels
-    for (const qKey of WUQI_ORDER) {
-      const q = WUQI_DEFS[qKey];
-      const qPal = pal.qi[qKey];
-      const arcA = resolveWuqiArc(q.pairA, q.palaceRaA, wuqiMode);
-      const arcB = resolveWuqiArc(q.pairB, q.palaceRaB, wuqiMode);
-
-      const [a1x, a1y] = polarRA(arcA.ra1, R);
-      const [a2x, a2y] = polarRA(arcA.ra2, R);
-      const [aMx, aMy] = polarRA(arcA.raMid, R);
-      const [b1x, b1y] = polarRA(arcB.ra1, R);
-      const [b2x, b2y] = polarRA(arcB.ra2, R);
-      const [bMx, bMy] = polarRA(arcB.raMid, R);
-
-      const isFocus = (focusId === qKey);
-      const isDimmed = (focusId && focusId !== qKey);
-      const grpOp = isFocus ? 1.0 : (isDimmed ? 0.14 : (planetActive ? 0.30 : 0.92));
-
-      const gradId = `wuqi-grad-${qKey}`;
-      const grad = el('linearGradient', {
-        id: gradId, gradientUnits: 'userSpaceOnUse',
-        x1: aMx.toFixed(1), y1: aMy.toFixed(1), x2: bMx.toFixed(1), y2: bMy.toFixed(1)
-      }, defs);
-      el('stop', { offset: '0%',   'stop-color': qPal.fillA }, grad);
-      el('stop', { offset: '50%',  'stop-color': qPal.fillB }, grad);
-      el('stop', { offset: '100%', 'stop-color': qPal.fillA }, grad);
-
-      const grp = el('g', { class: 'wuqi-hit', opacity: grpOp.toFixed(2) }, g);
-
-      grp.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        if (dragMoved) return;
-        focusWuqi(qKey, false);
-      });
-      grp.addEventListener('mouseenter', () => {
-        if (hoveredWuqiId !== qKey) { hoveredWuqiId = qKey; renderWuqiQi(); }
-      });
-      grp.addEventListener('mouseleave', () => {
-        if (hoveredWuqiId !== null) { hoveredWuqiId = null; renderWuqiQi(); }
-      });
-
-      const rimArcA = `M${a1x.toFixed(1)},${a1y.toFixed(1)} A${R},${R} 0 ${arcA.span > 180 ? 1 : 0},${sw} ${a2x.toFixed(1)},${a2y.toFixed(1)}`;
-      const rimArcB = `M${b1x.toFixed(1)},${b1y.toFixed(1)} A${R},${R} 0 ${arcB.span > 180 ? 1 : 0},${sw} ${b2x.toFixed(1)},${b2y.toFixed(1)}`;
-      el('path', { d: rimArcA, fill: 'none', stroke: qPal.rim, 'stroke-width': isFocus ? 11 : 7, opacity: 0.85 }, grp);
-      el('path', { d: rimArcB, fill: 'none', stroke: qPal.rim, 'stroke-width': isFocus ? 11 : 7, opacity: 0.85 }, grp);
-
-      if (wuqiShowRibbon) {
-        const pull = 0.34;
-        const c1x = ((a2x + b1x) / 2) * (1 - pull);
-        const c1y = ((a2y + b1y) / 2) * (1 - pull);
-        const c2x = ((b2x + a1x) / 2) * (1 - pull);
-        const c2y = ((b2y + a1y) / 2) * (1 - pull);
-        const dRib = [
-          `M${a1x.toFixed(1)},${a1y.toFixed(1)}`,
-          `A${R},${R} 0 ${arcA.span > 180 ? 1 : 0},${sw} ${a2x.toFixed(1)},${a2y.toFixed(1)}`,
-          `Q${c1x.toFixed(1)},${c1y.toFixed(1)} ${b1x.toFixed(1)},${b1y.toFixed(1)}`,
-          `A${R},${R} 0 ${arcB.span > 180 ? 1 : 0},${sw} ${b2x.toFixed(1)},${b2y.toFixed(1)}`,
-          `Q${c2x.toFixed(1)},${c2y.toFixed(1)} ${a1x.toFixed(1)},${a1y.toFixed(1)}`,
-          'Z'
-        ].join(' ');
-        el('path', {
-          d: dRib,
-          fill: `url(#${gradId})`,
-          stroke: qPal.stroke,
-          'stroke-width': isFocus ? 2.2 : 1.0,
-          'stroke-opacity': isFocus ? 0.72 : 0.34
-        }, grp);
-      }
-
-      el('line', {
-        x1: aMx.toFixed(1), y1: aMy.toFixed(1), x2: bMx.toFixed(1), y2: bMy.toFixed(1),
-        stroke: qPal.stroke,
-        'stroke-width': isFocus ? 4.2 : 2.6,
-        'stroke-dasharray': pal.isPaper ? q.paperDash : 'none',
-        opacity: isFocus ? 0.96 : 0.78
-      }, grp);
-
-      [
-        { x: aMx, y: aMy, ra: arcA.raMid, stem: q.stemPair[0] },
-        { x: bMx, y: bMy, ra: arcB.raMid, stem: q.stemPair[1] }
-      ].forEach(nd => {
-        el('circle', {
-          cx: nd.x.toFixed(1), cy: nd.y.toFixed(1), r: isFocus ? 8.5 : 6.5,
-          fill: qPal.stroke, stroke: 'var(--paper)', 'stroke-width': 2.0
-        }, grp);
-        const [sxP, syP] = polarRA(nd.ra, R - 22);
-        const stG = el('g', {
-          class: 'upright-disc-text',
-          'data-ux': sxP.toFixed(1), 'data-uy': syP.toFixed(1), 'data-baserot': '0'
-        }, grp);
-        const stT = el('text', {
-          x: sxP.toFixed(1), y: syP.toFixed(1),
-          fill: qPal.stroke, 'font-size': isFocus ? '25' : '21', 'text-anchor': 'middle', 'dominant-baseline': 'central',
-          class: 'wuqi-chord-label'
-        }, stG);
-        stT.textContent = nd.stem;
-      });
-
-      if (!planetActive || isFocus) {
-        const tPos = q.labelT;
-        const lx = aMx * (1 - tPos) + bMx * tPos;
-        const ly = aMy * (1 - tPos) + bMy * tPos;
-        const lG = el('g', {
-          class: 'upright-disc-text',
-          'data-ux': lx.toFixed(1), 'data-uy': ly.toFixed(1), 'data-baserot': '0'
-        }, grp);
-        const lT = el('text', {
-          x: lx.toFixed(1), y: ly.toFixed(1),
-          fill: qPal.stroke, 'font-size': isFocus ? '26' : '22',
-          'text-anchor': 'middle', 'dominant-baseline': 'central',
-          class: 'wuqi-chord-label'
-        }, lG);
-        const ts1 = el('tspan', {}, lT);
-        ts1.textContent = `${q.shortName} `;
-        const ts2 = el('tspan', { class: 'wuqi-astro-sym', 'font-size': isFocus ? '27' : '23' }, lT);
-        ts2.textContent = q.glyph + '\uFE0E';
-      }
-    }
-
-    _uprightTextCache = null;
-    syncUprightDiscText(true);
-    if (!inRenderAll && !wuqiPlanetPlaying) scheduleDiscBake(40);
-  }
-
-  function focusWuqi(qKey, autoPan) {
-    const q = WUQI_DEFS[qKey];
-    if (!q) return;
-    if (autoPan !== false && activeWuqiId === qKey) {
-      activeWuqiId = null;
-      pinnedAst = null;
-      renderWuqiQi();
-      resetInfoCard();
-      return;
-    }
-    if (wuqiMode === 'off') setWuqiMode('real');
-    clearHighlight();
-    if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
-    activeWuqiId = qKey;
-    renderWuqiQi();
-    if (typeof syncDockTabIndicators === 'function') syncDockTabIndicators();
-
-    const arcA = resolveWuqiArc(q.pairA, q.palaceRaA, wuqiMode);
-    const arcB = resolveWuqiArc(q.pairB, q.palaceRaB, wuqiMode);
-    const diffDeg = (a, b) => {
-      const d = ((a - b + 540) % 360) - 180;
-      return (d >= 0 ? '+' : '') + d.toFixed(1) + '°';
-    };
-    const modeTag = wuqiMode === 'real' ? '实宿岁差锚定' : '十二次定盘锚定';
-    pinnedAst = `${q.name}·${q.stems}`;
-    document.getElementById('info-title').textContent = `${q.name}（${q.colorZh}）· ${q.stems} · 上应${q.planetZh} ${q.glyph}`;
-    document.getElementById('info-meta').innerHTML =
-      `<b>${formatEpochYearCN(epochYear)}</b>（${modeTag}）｜` +
-      `${q.stemPair[0]}位【${q.pairA.join('')}】RA ${arcA.raMid.toFixed(1)}°（较十二次 ${diffDeg(arcA.raMid, q.palaceRaA)}）↔ ` +
-      `${q.stemPair[1]}位【${q.pairB.join('')}】RA ${arcB.raMid.toFixed(1)}°（较十二次 ${diffDeg(arcB.raMid, q.palaceRaB)}）<br>` +
-      `${q.suwen}<br>${q.qijiao}`;
-    if (typeof showCompactInfoCard === 'function') showCompactInfoCard();
-    if (autoPan !== false && typeof closeCompactPanelOnPhone === 'function') closeCompactPanelOnPhone();
-  }
-
-  function setWuqiMode(mode) {
-    wuqiMode = mode;
-    if (mode === 'off' && activeWuqiId) {
-      activeWuqiId = null;
-      pinnedAst = null;
-      resetInfoCard();
-    }
-    renderWuqiQi();
-    if (typeof syncDockTabIndicators === 'function') syncDockTabIndicators();
   }
 
   // --- 3D J2000 Keplerian -> Epoch-of-Date (RA, Dec) Planetary Engine ---
@@ -8841,14 +8436,12 @@
       } else {
         wuqiPlanetProgress = 0.02;
       }
-      renderWuqiQi();
       renderWuqiPlanets();
       if (!(typeof astroPlaying !== 'undefined' && astroPlaying)) {
         startWuqiPlanetAnim();
       }
     } else {
       wuqiPlanetProgress = 0.0;
-      renderWuqiQi();
       renderWuqiPlanets();
     }
   }
@@ -10987,7 +10580,6 @@
     applyTransform();
     clearHighlight();
     if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
     if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
     activeSymbolFocusId = sym.id;
     document.querySelectorAll('[data-symfocus]').forEach(b => {
@@ -12215,7 +11807,6 @@
     if (zodiacMode === 'off') setZodiacMode('full');
     clearHighlight();
     if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
     activeZodiacId = z.id;
     activeZodiacStar = null;
     renderWesternZodiac();
@@ -15083,9 +14674,9 @@
         }
       }
       if (currentTheme === 'transparent-ink') {
-        extraCss += ' .horizon-cardinal-tag, .wuqi-chord-label, .wuqi-gate-label, .wuqi-planet-label { stroke: rgba(248, 243, 230, 0.92); } .custom-angle-label, .compass-cardinal, .prec-guide-label { stroke: none; }';
+        extraCss += ' .horizon-cardinal-tag, .wuqi-planet-label { stroke: rgba(248, 243, 230, 0.92); } .custom-angle-label, .compass-cardinal, .prec-guide-label { stroke: none; }';
       } else if (currentTheme === 'transparent-white') {
-        extraCss += ' .horizon-cardinal-tag { stroke: rgba(4, 8, 16, 0.92); } .wuqi-chord-label, .wuqi-gate-label, .wuqi-planet-label { stroke: rgba(10, 14, 22, 0.92); } .custom-angle-label, .compass-cardinal, .prec-guide-label { stroke: none; }';
+        extraCss += ' .horizon-cardinal-tag { stroke: rgba(4, 8, 16, 0.92); } .wuqi-planet-label { stroke: rgba(10, 14, 22, 0.92); } .custom-angle-label, .compass-cardinal, .prec-guide-label { stroke: none; }';
       }
       if (isTrans) {
         if (isOverlay) {
@@ -15120,12 +14711,18 @@
     });
   }
 
-  function buildDiscBakeSvgString() {
+  let shjMirrorCanvas = null;
+  let shjMirrorCtx = null;
+  let shjMirrorReady = false;
+  let shjMirrorGen = 0;
+
+  function buildDiscBakeSvgString(stripPaperBg) {
     const isTrans = isTransparentTheme(currentTheme);
+    const sz = stripPaperBg ? Math.min(DISC_TEX_SIZE, 3072) : DISC_TEX_SIZE;
     const wrap = document.createElementNS(SVG_NS, 'svg');
     wrap.setAttribute('xmlns', SVG_NS);
-    wrap.setAttribute('width', String(DISC_TEX_SIZE));
-    wrap.setAttribute('height', String(DISC_TEX_SIZE));
+    wrap.setAttribute('width', String(sz));
+    wrap.setAttribute('height', String(sz));
     wrap.setAttribute('viewBox', `${-DISC_TEX_HALF} ${-DISC_TEX_HALF} ${DISC_TEX_HALF * 2} ${DISC_TEX_HALF * 2}`);
 
     const defsClone = svg.querySelector('defs').cloneNode(true);
@@ -15136,7 +14733,7 @@
     if (hl) hl.innerHTML = '';
     const origScanClone = discClone.querySelector('#layer-orig-scan');
     if (origScanClone) origScanClone.remove();
-    if (isTrans) {
+    if (isTrans || stripPaperBg) {
       const b1 = discClone.querySelector('#paper-base-layer');
       if (b1) b1.remove();
     }
@@ -15155,7 +14752,9 @@
     syncUprightDiscText(true);
     const bakeRotSnap = ((rotDeg % 360) + 360) % 360;
     refreshCompassColors();
-    const str = buildDiscBakeSvgString();
+    const isTransNow = isTransparentTheme(currentTheme);
+    const isEmbedded = !!(window.parent && window.parent !== window);
+    const str = buildDiscBakeSvgString(false);
     const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const img = new Image();
@@ -15168,12 +14767,54 @@
       _bakedUprightRotDeg = bakeRotSnap;
       lastBakeMs = Math.round(performance.now() - t0);
       syncProxyTransform();
+      if (isEmbedded && isTransNow) {
+        shjMirrorReady = true;
+        shjMirrorGen = gen;
+        if (typeof notifyShjMirrorFrame === 'function') notifyShjMirrorFrame();
+      }
     };
     img.onerror = (err) => {
       URL.revokeObjectURL(url);
       console.error('Disc texture bake failed:', err);
     };
     img.src = url;
+
+    // When embedded in Shanhaijing 3D Sandbox under an opaque theme (e.g. night/paper),
+    // also bake a transparent-backdrop mirror canvas (stripping only #paper-base-layer)
+    // so Four Symbols, Zodiac, Horizon, Fenye & stars float clearly over 3D satellite mountains.
+    if (isEmbedded && !isTransNow) {
+      const mSz = Math.min(DISC_TEX_SIZE, 3072);
+      if (!shjMirrorCanvas) {
+        shjMirrorCanvas = document.createElement('canvas');
+        shjMirrorCanvas.width = mSz;
+        shjMirrorCanvas.height = mSz;
+        shjMirrorCtx = shjMirrorCanvas.getContext('2d', { alpha: true });
+      } else if (shjMirrorCanvas.width !== mSz) {
+        shjMirrorCanvas.width = mSz;
+        shjMirrorCanvas.height = mSz;
+      }
+      const mStr = buildDiscBakeSvgString(true);
+      const mBlob = new Blob([mStr], { type: 'image/svg+xml;charset=utf-8' });
+      const mUrl = URL.createObjectURL(mBlob);
+      const mImg = new Image();
+      mImg.onload = () => {
+        URL.revokeObjectURL(mUrl);
+        if (gen !== discBakeGen) return;
+        shjMirrorCtx.clearRect(0, 0, mSz, mSz);
+        shjMirrorCtx.drawImage(mImg, 0, 0, mSz, mSz);
+        shjMirrorReady = true;
+        shjMirrorGen = gen;
+        if (typeof notifyShjMirrorFrame === 'function') notifyShjMirrorFrame();
+      };
+      mImg.onerror = (err) => {
+        URL.revokeObjectURL(mUrl);
+        console.warn('SHJ mirror transparent bake failed, falling back:', err);
+        if (gen !== discBakeGen) return;
+        shjMirrorReady = false;
+        if (typeof notifyShjMirrorFrame === 'function') notifyShjMirrorFrame();
+      };
+      mImg.src = mUrl;
+    }
   }
 
   function scheduleDiscBake(delayMs) {
@@ -15412,6 +15053,7 @@
     if (rotAttr !== lastRotAttr) {
       lastRotAttr = rotAttr;
       discRot.setAttribute('transform', rotAttr);
+      if (typeof notifyShjRotChange === 'function') notifyShjRotChange();
     }
     syncUprightDiscText(false);
     if (!inRenderAll && !astroPlaying && Number.isFinite(_bakedUprightRotDeg)) {
@@ -16011,7 +15653,6 @@
       const meta = labelMetaByIdx[Number(lblNode.getAttribute('data-lbidx'))];
       if (meta) {
         if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
         if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
         pinnedAst = (pinnedAst === meta.pinId) ? null : meta.pinId;
         if (pinnedAst) {
@@ -16035,7 +15676,6 @@
     if (zHitIdx >= 0) {
       const zh = zodiacHitList[zHitIdx];
       if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
       clearHighlight();
       activeZodiacId = zh.z.id;
       activeZodiacStar = { zid: zh.z.id, starKey: zh.s[0] };
@@ -16054,7 +15694,6 @@
       const gk = starGroupKeys[sIdx];
       if (gk) {
         if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
         if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
         pinnedAst = (pinnedAst === gk) ? null : gk;
         if (pinnedAst) {
@@ -17018,7 +16657,7 @@
     epochYear = -2726; astroDay = 80; astroHour = 21;
     applyDefaultStageViewIfUnadjusted(false, true);
     rotDeg = 0; manualRotOverride = false;
-    pinnedAst = null; activeShareAst = null; activeZodiacId = null; activeFenyeId = null; activeWuqiId = null; clearHighlight();
+    pinnedAst = null; activeShareAst = null; activeZodiacId = null; activeFenyeId = null; clearHighlight();
     renderAll();
     resetInfoCard();
   });
@@ -17149,9 +16788,7 @@
       (typeof enabledMagSet !== 'undefined' && typeof ALL_MAG_KEYS !== 'undefined' && enabledMagSet.size < ALL_MAG_KEYS.length);
     const isLoreActive = (typeof fenyeMode !== 'undefined' && fenyeMode === 'sectors') ||
       (typeof symMode !== 'undefined' && symMode !== 'off') ||
-      (typeof wuqiMode !== 'undefined' && wuqiMode !== 'off') ||
       (typeof wuqiPlanetMode !== 'undefined' && wuqiPlanetMode !== 'none') ||
-      (typeof activeWuqiId !== 'undefined' && !!activeWuqiId) ||
       (typeof zodiacMode !== 'undefined' && zodiacMode !== 'off');
     const isStyleActive = (typeof origScanEnabled !== 'undefined' && origScanEnabled) ||
       (typeof currentTheme !== 'undefined' && currentTheme !== 'traditional') ||
@@ -18366,10 +18003,10 @@
     '[data-symmode]', '[data-symfocus]', '[data-fyid]', '[data-zid]',
     '[data-starglyph]', '[data-helfilter]', '[data-magpreset]',
     '[data-magkey]', '[data-drawcol]', '[data-solpreset]', '[data-scenecond]', '[data-twijump]', '[data-export-trans]',
-    '[data-wuqimode]', '[data-wuqiid]', '[data-wplanet]', '[data-wstyle]', '[data-wspeed]', '[data-wspan]', '[data-wtrail]',
+    '[data-wplanet]', '[data-wstyle]', '[data-wspeed]', '[data-wspan]', '[data-wtrail]',
     '#btn-astro-quick', '#btn-astro-play', '#btn-toggle-savedlines', '#btn-toggle-transparent',
     '#btn-dock-draw-dash', '#btn-draw-dash', '#btn-draw-angles', '#btn-draw-hideorig',
-    '#btn-wuqi-ribbon', '#btn-wuqi-sync', '#btn-wuqi-rotdisc', '#btn-wuqi-play', '#btn-wuqi-dir', '#btn-wuqi-loop', '#mob-play-btn'
+    '#btn-wuqi-sync', '#btn-wuqi-rotdisc', '#btn-wuqi-play', '#btn-wuqi-dir', '#btn-wuqi-loop', '#mob-play-btn'
   ].join(',');
   function syncAllDockHeaderAria() {
     for (const [dId, hId] of DOCK_HEADER_ARIA_PAIRS) {
@@ -18485,7 +18122,6 @@
     }
     refreshCompassColors();
     if (typeof renderCustomStarLines === 'function') renderCustomStarLines(true);
-    if (typeof renderWuqiQi === 'function') renderWuqiQi();
     if (typeof renderWuqiPlanets === 'function') renderWuqiPlanets();
     if (!inRenderAll) scheduleDiscBake(16);
     if (typeof syncLeftDocksVerticalBudget === 'function') {
@@ -19273,7 +18909,6 @@
         setFenyeMode('off');
         setSymMode('off');
         setZodiacMode('off');
-        setWuqiMode('off');
         setWuqiPlanetMode('none');
       } else if (preset === 'all') {
         ['layer-stars', 'layer-edges', 'layer-labels', 'layer-milky-way', 'layer-grid', 'layer-outer-rings', 'layer-legend', 'layer-custom-lines']
@@ -19290,7 +18925,6 @@
         setFenyeMode('ring');
         setSymMode('off');
         setZodiacMode('off');
-        setWuqiMode('off');
         setWuqiPlanetMode('none');
       }
       syncAllSwitchUiControls();
@@ -19313,17 +18947,6 @@
         text: `${fy.prov}野 · ${fy.state}分`,
         ast: `${fy.palace} ${fy.mansions} ${fy.area}`,
         hint: `九州分野 · ${fy.palace} · ${fy.mansions}`
-      });
-    }
-    // Include Five Qi Traversing the Heavens (五气经天) in search!
-    for (const qk of WUQI_ORDER) {
-      const q = WUQI_DEFS[qk];
-      items.push({
-        kind: 'wuqi',
-        wuqiId: q.id,
-        text: `${q.name} · ${q.stems}`,
-        ast: `五气经天 五运 ${q.name} ${q.stems} ${q.colorZh} ${q.elementZh} ${q.planetZh} ${q.planetMod} ${q.pairA.join('')} ${q.pairB.join('')} 天门 地户`,
-        hint: `五气经天 · 经${q.pairA.join('')}${q.pairB.join('')} · 上应${q.planetZh}(${q.planetMod})`
       });
     }
     // Include all 12 Western Zodiac constellations & their key stars in search!
@@ -19509,7 +19132,6 @@
 
   function focusOnPoint(x, y, targetZoom, groupKey, labelText, rawAst, labelKey) {
     if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
     if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
     const dx = mx(x);
     const rad = rotDeg * Math.PI / 180.0;
@@ -19856,7 +19478,6 @@
     precomputeEpochStars();
     renderOuterRings();
     renderFenye();
-    renderWuqiQi();
     renderWuqiPlanets();
     renderGrid();
     renderPrecGuides();
@@ -19914,7 +19535,6 @@
     }
     const keepFenye = activeFenyeId;
     const keepZodiac = activeZodiacId;
-    const keepWuqi = activeWuqiId;
     wuqiSyncYearCarry = 0;
     wuqiVeCacheEpoch = null;
     wuqiVeCacheVal = null;
@@ -19922,8 +19542,6 @@
     renderAll();
     if (trackShen || highlightZuiShen) {
       centerOnShenAndReport();
-    } else if (keepWuqi) {
-      focusWuqi(keepWuqi, false);
     } else if (keepFenye) {
       focusFenye(keepFenye, false);
     } else if (keepZodiac) {
@@ -20071,37 +19689,10 @@
     btn.addEventListener('click', () => focusSymbol(btn.getAttribute('data-symfocus')));
   });
 
-  // --- Wire Wuqi Jingtian & Five Great Planets UI Controls ---
+  // --- Wire Five Great Planets UI Controls ---
   (function initWuqiUiBindings() {
-    const qGrid = document.getElementById('wuqi-btn-grid');
-    if (qGrid) {
-      for (const qk of WUQI_ORDER) {
-        const q = WUQI_DEFS[qk];
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn';
-        b.setAttribute('data-wuqiid', q.id);
-        b.title = `${q.name}（${q.colorZh}）· ${q.stems} · 经${q.pairA.join('')}↔${q.pairB.join('')} · 上应${q.planetZh}（${q.planetMod}）`;
-        b.innerHTML = `<span class="wuqi-qi-hdr">${q.qiShort}</span><span class="wuqi-qi-sub">${q.btnLabel}</span>`;
-        b.addEventListener('click', () => focusWuqi(q.id, true));
-        b.addEventListener('mouseenter', () => {
-          if (wuqiMode !== 'off' && hoveredWuqiId !== q.id) { hoveredWuqiId = q.id; renderWuqiQi(); }
-        });
-        b.addEventListener('mouseleave', () => {
-          if (hoveredWuqiId !== null) { hoveredWuqiId = null; renderWuqiQi(); }
-        });
-        qGrid.appendChild(b);
-      }
-    }
-    const chkW = document.getElementById('chk-wuqi');
-    if (chkW) chkW.addEventListener('change', (e) => setWuqiMode(e.target.checked ? 'real' : 'off'));
     const chkWP = document.getElementById('chk-wuqi-planets');
     if (chkWP) chkWP.addEventListener('change', (e) => setWuqiPlanetMode(e.target.checked ? 'all5' : 'none'));
-    document.querySelectorAll('[data-wuqimode]').forEach(btn => {
-      btn.addEventListener('click', () => setWuqiMode(btn.getAttribute('data-wuqimode')));
-    });
-    const ribBtn = document.getElementById('btn-wuqi-ribbon');
-    if (ribBtn) ribBtn.addEventListener('click', () => { wuqiShowRibbon = !wuqiShowRibbon; renderWuqiQi(); });
     document.querySelectorAll('[data-wplanet]').forEach(btn => {
       btn.addEventListener('click', () => setWuqiPlanetMode(btn.getAttribute('data-wplanet')));
     });
@@ -21197,9 +20788,6 @@
     if (h.kind === 'fenye') {
       activeShareAst = null;
       focusFenye(h.fenyeId, true);
-    } else if (h.kind === 'wuqi') {
-      activeShareAst = null;
-      focusWuqi(h.wuqiId, true);
     } else if (h.kind === 'star-scene') {
       activeShareAst = null;
       if (typeof applyStarSceneReconstruction === 'function') {
@@ -21244,7 +20832,6 @@
           setZodiacMode('full');
         }
         if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
         clearHighlight();
         activeZodiacId = z.id;
         activeZodiacStar = { zid: z.id, starKey: s[0] };
@@ -21752,16 +21339,11 @@
       focusFenye(h.fenyeId, false);
       return getAstScreenPoint(h.fenyeId);
     }
-    if (h.kind === 'wuqi' && h.wuqiId) {
-      focusWuqi(h.wuqiId, false);
-      return null;
-    }
     if (h.kind === 'zodiac' && h.zid) {
       focusZodiac(h.zid, false);
       return null;
     }
     if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
     if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
     const rAst = h.rawAst || h.text;
     const gKey = h.groupKey || rAst;
@@ -21961,8 +21543,66 @@
     return { hit: false };
   }
 
+  let _lastMirrorRotPosted = null;
+  let _mirrorRotTimer = null;
+  function notifyShjMirrorFrame() {
+    if (!window.parent || window.parent === window) return;
+    postToShjParent({
+      type: 'star:mirror-frame',
+      gen: discBakeGen,
+      half: DISC_TEX_HALF,
+      rotDeg: +Number(rotDeg || 0).toFixed(2),
+      orient: isMirrored ? 'mirror' : (facingNorthHorizon ? 'north_up' : 'original'),
+      isTrans: isTransparentTheme(currentTheme),
+      origScanEnabled: !!origScanEnabled,
+      origScanOpacity: +Number(origScanOpacity || 0.85).toFixed(2),
+      epochYear
+    });
+  }
+  function notifyShjRotChange() {
+    if (_inShjRemoteCmd || shjOverlayActive || !window.parent || window.parent === window) return;
+    const normR = +(((Number(rotDeg) || 0) % 360 + 360) % 360).toFixed(2);
+    if (_lastMirrorRotPosted !== null && Math.abs(normR - _lastMirrorRotPosted) < 0.08) return;
+    if (_mirrorRotTimer) return;
+    _mirrorRotTimer = setTimeout(() => {
+      _mirrorRotTimer = null;
+      const curR = +(((Number(rotDeg) || 0) % 360 + 360) % 360).toFixed(2);
+      _lastMirrorRotPosted = curR;
+      postToShjParent({
+        type: 'star:rot-change',
+        rotDeg: curR,
+        orient: isMirrored ? 'mirror' : (facingNorthHorizon ? 'north_up' : 'original')
+      });
+    }, 45);
+  }
+
   // Same-origin synchronous bridge for 120 FPS MapLibre <-> Live SVG Star-Chart Overlay Lock & Penetrating Hit-Test
   window.__shjBridge = {
+    getLiveMirrorInfo() {
+      const isTrans = isTransparentTheme(currentTheme);
+      const useMirrorCvs = !isTrans && !!shjMirrorCanvas && !!shjMirrorReady;
+      return {
+        canvas: useMirrorCvs ? shjMirrorCanvas : discTexCanvas,
+        ready: isTrans ? !!discTexReady : useMirrorCvs,
+        gen: useMirrorCvs ? shjMirrorGen : discBakeGen,
+        half: DISC_TEX_HALF,
+        rotDeg: +Number(rotDeg || 0).toFixed(2),
+        orient: isMirrored ? 'mirror' : (facingNorthHorizon ? 'north_up' : 'original'),
+        isTrans,
+        origScanEnabled: !!origScanEnabled,
+        origScanOpacity: +Number(origScanOpacity || 0.85).toFixed(2),
+        epochYear
+      };
+    },
+    requestLiveMirrorBake() {
+      const isTrans = isTransparentTheme(currentTheme);
+      const hasReady = isTrans ? !!discTexReady : !!(shjMirrorReady && shjMirrorCanvas);
+      if (hasReady) {
+        notifyShjMirrorFrame();
+      } else {
+        bakeDiscTextureNow();
+      }
+    },
     setOverlayMode(opts = {}) {
       if (typeof opts.active === 'boolean') shjOverlayActive = opts.active;
       if (typeof opts.locked === 'boolean') shjOverlayLocked = opts.locked;
@@ -22118,7 +21758,6 @@
       if (res.kind === 'label' && res.meta) {
         const m = res.meta;
         if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
         if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
         pinnedAst = m.labelKey || m.groupKey;
         activeShareAst = m.groupKey;
@@ -22130,7 +21769,6 @@
         const st = res.st;
         const gk = res.groupKey;
         if (activeFenyeId) { activeFenyeId = null; renderFenye(); }
-    if (activeWuqiId) { activeWuqiId = null; renderWuqiQi(); }
         if (activeZodiacId) { activeZodiacId = null; renderWesternZodiac(); }
         pinnedAst = gk;
         activeShareAst = gk;
@@ -23514,12 +23152,6 @@
         html[lang="en"] .dock-cat-tab {
           font-size: 10.6px;
         }
-        html[lang="en"] .wuqi-grid .btn {
-          font-size: 9.8px;
-          padding: 4px 1px;
-        }
-        html[lang="en"] .wuqi-qi-hdr { font-size: 10.4px; }
-        html[lang="en"] .wuqi-qi-sub { font-size: 9.2px; }
         html[lang="en"] body:not(.is-compact-ui) .fenye-grid .btn,
         html[lang="en"] body:not(.is-compact-ui) .zodiac-grid .btn,
         html[lang="en"] body:not(.is-compact-ui) .mag-pill-grid .btn {
@@ -23585,23 +23217,8 @@
     '透明白': 'Clear White',
     '主题': 'Theme',
     '时空': 'Time',
-    '五气经天': 'Five Qi Bands',
     '五星黄道轨': '5-Planet Ecliptic',
-    '五气经天 × 五星黄道（《素问》五运联动）': 'Five Qi Bands × 5 Planets (Suwen)',
-    '实宿岁差': 'Precessed',
-    '十二次定盘': '12 Palaces',
-    '云气带': 'Qi Bands',
-    '仅弦线': 'Chords Only',
-    '黅天': 'Yellow',
-    '素天': 'White',
-    '玄天': 'Dark',
-    '苍天': 'Azure',
-    '丹天': 'Red',
-    '甲己土': 'Earth',
-    '乙庚金': 'Metal',
-    '丙辛水': 'Water',
-    '丁壬木': 'Wood',
-    '戊癸火': 'Fire',
+    '五星黄道轨迹（水金火木土真实星历）': '5-Planet Ecliptic Ephemeris',
     '关闭轨迹': 'Tracks Off',
     '五星同屏': 'All 5 Planets',
     '太白8年': 'Venus 8y',
@@ -24280,7 +23897,6 @@
     '自定义旋转速度单位': 'Custom rotation speed unit',
     '全屏自定义旋转速度数值': 'Fullscreen custom rotation speed value',
     '全屏自定义旋转速度单位': 'Fullscreen custom rotation speed unit',
-    '在见界总星图上叠映《素问》五气经天带与天门地户（随历元岁差实时锚定真星宿）': 'Overlay Suwen Five-Qi bands and Heaven Gate / Earth Door anchored to precessed mansions',
     '在见界总星图真实偏心黄道上叠映五大行星顺留逆轨迹与地心花瓣参照': 'Overlay five-planet ecliptic retrograde tracks & geocentric rose trajectories'
   };
 
@@ -24572,7 +24188,7 @@
     for (const [zh, en] of Object.entries(MANSION_EN)) {
       if (s.includes(zh)) s = s.split(zh).join(en);
     }
-    // Wuqi & Five Planets dynamic readouts
+    // Five Planets dynamic readouts
     s = s.replace(/([☿♀♂♃♄])([角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸])(逆)?/g, (_, g, ch, rev) => {
       const full = MANSION_EN[ch + '宿'];
       const shortEn = full ? full.split(' ')[0] : ch;
@@ -24585,17 +24201,8 @@
     s = s.replace(/逆行（守宿）/g, 'Retrograde');
     s = s.replace(/顺行/g, 'Prograde');
     s = s.replace(/落【([^】]+)】/g, 'in [$1]');
-    s = s.replace(/实宿岁差锚定/g, 'Precessed Mansion Anchors');
-    s = s.replace(/十二次定盘锚定/g, '12-Palace Fixed Anchors');
-    s = s.replace(/较十二次/g, 'vs. 12-Palace');
     s = s.replace(/五星同屏/g, 'All 5 Planets');
     s = s.replace(/岁星在([^·]+?)\s*·\s*镇星在([^·]+?)\s*·\s*约60年三次会合成正三角/g, 'Jupiter in $1 · Saturn in $2 · ~60y Triple Conjunction');
-    s = s.replace(/黅天之气/g, 'Yellow Qi (Jintian)');
-    s = s.replace(/素天之气/g, 'White Qi (Sutian)');
-    s = s.replace(/玄天之气/g, 'Dark Qi (Xuantian)');
-    s = s.replace(/苍天之气/g, 'Azure Qi (Cangtian)');
-    s = s.replace(/丹天之气/g, 'Cinnabar Qi (Dantian)');
-    s = s.replace(/上应/g, 'Planet: ');
     s = s.replace(/太白金星/g, 'Venus');
     s = s.replace(/岁星木星/g, 'Jupiter');
     s = s.replace(/镇星土星/g, 'Saturn');
